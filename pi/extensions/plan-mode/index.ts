@@ -287,7 +287,16 @@ Do not execute the plan until the execute message arrives.`,
 		}
 	});
 
-	pi.on("agent_end", async (event, ctx) => {
+	function lastAssistantMessage(ctx: ExtensionContext): AssistantMessage | undefined {
+		const entry = ctx.sessionManager
+			.getBranch()
+			.findLast((e) => e.type === "message" && isAssistantMessage(e.message as AgentMessage));
+		return entry?.type === "message" ? (entry.message as AssistantMessage) : undefined;
+	}
+
+	// Not agent_end: pi may still retry or run queued messages after it.
+	pi.on("agent_settled", async (event, ctx) => {
+		if (event.aborted) return;
 		if (executionMode && todoItems.length > 0) {
 			if (todoItems.every((t) => t.completed)) completePlan(ctx);
 			return;
@@ -296,7 +305,7 @@ Do not execute the plan until the execute message arrives.`,
 		if (!planModeEnabled || !ctx.hasUI) return;
 
 		// Only prompt when the last message has a plan, not on follow-up answers.
-		const lastAssistant = [...event.messages].reverse().find(isAssistantMessage);
+		const lastAssistant = lastAssistantMessage(ctx);
 		const extracted = lastAssistant ? extractTodoItems(getTextContent(lastAssistant)) : [];
 		if (extracted.length === 0) return;
 		todoItems = extracted;
