@@ -143,6 +143,7 @@ in
       (skills + "/backend-architecture")
       (skills + "/code-review")
       (skills + "/nix-flake")
+      (skills + "/parallel-work")
       (skills + "/pr-description")
       (skills + "/pr-explain")
     ];

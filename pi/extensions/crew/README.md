@@ -1,0 +1,49 @@
+# crew
+
+Parallel subagents for one jj repository.
+The pi you start yourself is the captain; each subagent is a full interactive pi in its own jj workspace and tmux window.
+
+Requires tmux: the captain must run inside it.
+
+## Roles
+
+A pi started with `PI_CREW_ID`, `PI_CREW_NAME` and `PI_CREW_CAPTAIN` is a subagent; any other pi in a jj repository is the captain of that repository's crew.
+Only one captain per repository: a second one gets the crew tools disabled.
+
+## Tools
+
+| Tool | Role | Purpose |
+|---|---|---|
+| `crew_spawn` | captain | Create a workspace and start a subagent on a task, fresh or with `fork` |
+| `crew_list` | captain | Subagents, what each is doing, and their changes |
+| `crew_status` | captain | Last turns of a subagent's conversation, without model calls |
+| `crew_land` | captain | `squash` an idle subagent's changes into `@`, or `rebase` its commits onto `@` |
+| `crew_stop` | captain | Stop a subagent; with `forget`, also forget its workspace |
+| `crew_send` | both | Message `captain` or a subagent; `urgent` delivers before its next model call |
+| `crew_report` | subagent | Tell the captain the task is done |
+| `crew_note_write`, `crew_note_read` | both | Notes shared by the whole crew; their index is in every agent's system prompt |
+
+## Commands
+
+- `/crew [name]` switches to a subagent's tmux window, those waiting for you first.
+- `/crew attach [name]` reopens a stopped subagent with its conversation.
+
+The captain shows a widget listing the subagents, and is notified when one goes idle or waits for you.
+A subagent waiting for a confirmation also rings the bell, which tmux flags in its status bar.
+
+## Files
+
+| Path | Content |
+|---|---|
+| `$XDG_RUNTIME_DIR/pi/crew/<id>.sock` | Each running agent's socket, one JSON message per line |
+| `$XDG_RUNTIME_DIR/pi/crew/<id>.json` | A running subagent's status |
+| `$XDG_STATE_HOME/pi/crew/<id>.json` | Subagent membership, kept until `crew_stop` with `forget` |
+| `<repo>.workspaces/.crew/notes/*.md` | Shared notes |
+
+Ids are `<repo>` for the captain and `<repo>.<name>` for subagents.
+Without `$XDG_RUNTIME_DIR`, sockets go to `$TMPDIR/pi-<uid>/crew`.
+
+## Permissions
+
+Subagents follow `permissions.ts` like any session, so every edit and write asks in the subagent's window.
+To let agents edit freely inside their workspace, set `inside: "allow"` for `edit` and `write` in its `PATH_TOOLS`.

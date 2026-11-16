@@ -1,0 +1,256 @@
+import { readFile } from "node:fs/promises";
+import { StringEnum } from "@earendil-works/pi-ai";
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { Type } from "typebox";
+import { jjOutput, jjWithLog } from "../lib/jj/run.ts";
+import { addWorkspace, forgetWorkspace, refreshWorkspace } from "../lib/jj/workspace.ts";
+import { fail, run } from "../lib/run-command.ts";
+import { READ_ONLY, text } from "../lib/tool-result.ts";
+import { agentId, socketPath } from "./paths.ts";
+import {
+	type Agent,
+	describeActivity,
+	find,
+	list,
+	readLive,
+	readMember,
+	removeMember,
+	writeMember,
+} from "./registry.ts";
+import { isUp, send } from "./socket.ts";
+import { CAPTAIN, type Crew, joined } from "./state.ts";
+
+const START_TIMEOUT_MS = 30_000;
+const STOP_TIMEOUT_MS = 15_000;
+
+async function until(check: () => Promise<boolean>, timeoutMs: number, signal?: AbortSignal): Promise<boolean> {
+	const deadline = Date.now() + timeoutMs;
+	while (Date.now() < deadline && !signal?.aborted) {
+		if (await check()) return true;
+		await new Promise((r) => setTimeout(r, 500));
+	}
+	return false;
+}
+
+export function requireTmux(): void {
+	if (!process.env.TMUX) throw new Error("Crew subagents run in tmux windows; start this pi inside tmux.");
+}
+
+export async function openWindow(agent: Agent, crewId: string, piArgs: string[], cwd: string): Promise<void> {
+	const result = await run(
+		"tmux",
+		[
+			"new-window",
+			"-d",
+			"-n",
+			agent.name,
+			"-c",
+			agent.workspace,
+			"-e",
+			`PI_CREW_ID=${agent.id}`,
+			"-e",
+			`PI_CREW_NAME=${agent.name}`,
+			"-e",
+			`PI_CREW_CAPTAIN=${crewId}`,
+			"pi",
+			...piArgs,
+		],
+		{ cwd },
+	);
+	if (result.code !== 0) fail("tmux new-window", result);
+}
+
+export async function waitUntilUp(id: string, signal?: AbortSignal): Promise<void> {
+	if (!(await until(() => isUp(id), START_TIMEOUT_MS, signal))) {
+		throw new Error(`"${id}" did not start within ${START_TIMEOUT_MS / 1000} s; check its tmux window.`);
+	}
+}
+
+interface Entry {
+	type: string;
+	message?: {
+		role: string;
+		content: string | Array<{ type: string; text?: string; name?: string; arguments?: unknown }>;
+		toolName?: string;
+		customType?: string;
+	};
+}
+
+function clip(value: string, max = 400): string {
+	const flat = value.replace(/\s+/g, " ").trim();
+	return flat.length > max ? `${flat.slice(0, max)}…` : flat;
+}
+
+function formatEntry({ message }: Entry): string | undefined {
+	if (!message || message.role === "system") return undefined;
+	const blocks = typeof message.content === "string" ? [{ type: "text", text: message.content }] : message.content;
+	const parts = blocks.map((b) => {
+		if (b.type === "text" && b.text) return clip(b.text);
+		if (b.type === "toolCall") return `→ ${b.name} ${clip(JSON.stringify(b.arguments ?? {}), 200)}`;
+		return undefined;
+	});
+	const body = parts.filter(Boolean).join("\n");
+	if (!body) return undefined;
+	const who = message.role === "toolResult" ? `${message.role} (${message.toolName})` : message.role;
+	return `[${who}] ${message.role === "toolResult" ? clip(body, 200) : body}`;
+}
+
+async function transcriptTail(sessionFile: string, count: number): Promise<string> {
+	const lines = (await readFile(sessionFile, "utf8")).split("\n").filter(Boolean);
+	const entries = lines
+		.map((l) => {
+			try {
+				return JSON.parse(l) as Entry;
+			} catch {
+				return undefined;
+			}
+		})
+		.filter((e): e is Entry => e?.type === "message");
+	return entries
+		.map(formatEntry)
+		.filter((e): e is string => e !== undefined)
+		.slice(-count)
+		.join("\n\n");
+}
+
+async function changes(agent: Agent, cwd: string): Promise<string> {
+	return jjOutput(["diff", "--stat", "-r", `${agent.name}@`], cwd).catch(() => "?");
+}
+
+export default function (pi: ExtensionAPI, crew: Crew, promptGuidelines: string[]) {
+	pi.registerTool({
+		name: "crew_spawn",
+		label: "Crew spawn",
+		description:
+			"Start a subagent: a new pi in its own jj workspace (`../<repo>.workspaces/<name>`) and tmux window, working on `task`. The user can talk to it directly in that window.",
+		promptGuidelines,
+		parameters: Type.Object({
+			name: Type.String({ description: "Subagent and workspace name, e.g. the issue ID" }),
+			task: Type.String({
+				description: "Self-contained brief: goal, relevant files, constraints and how to tell it is done",
+			}),
+			revision: Type.Optional(Type.String({ description: "Base of its workspace (default: trunk())" })),
+			fork: Type.Optional(Type.Boolean({ description: "Start from a copy of this conversation" })),
+		}),
+		async execute(_id, p, signal, _u, ctx) {
+			requireTmux();
+			const { id: crewId, repo } = joined(crew);
+			if (p.name === CAPTAIN) throw new Error(`"${CAPTAIN}" is reserved.`);
+			const id = agentId(repo, p.name);
+			socketPath(id);
+			if (await readMember(id)) {
+				throw new Error(`Subagent "${p.name}" already exists; use \`/crew attach\` or \`crew_stop\`.`);
+			}
+			const sessionFile = ctx.sessionManager.getSessionFile();
+			if (p.fork && !sessionFile) throw new Error("This session is not saved to a file, so it cannot be forked.");
+
+			const { path } = await addWorkspace(ctx.cwd, p.name, p.revision, signal);
+			const agent: Agent = {
+				id,
+				name: p.name,
+				repo,
+				workspace: path,
+				sessionId: `crew-${p.name}-${Date.now().toString(36)}`,
+				captain: crewId,
+				created: new Date().toISOString(),
+			};
+			await writeMember(agent);
+			const fork = p.fork && sessionFile ? ["--fork", sessionFile] : [];
+			const args = ["--session-id", agent.sessionId, "-n", p.name, ...fork, "--", p.task];
+			await openWindow(agent, crewId, args, ctx.cwd);
+			await waitUntilUp(id, signal);
+			return text(`Subagent "${p.name}" is running in tmux window "${p.name}", workspace ${path}.`);
+		},
+	});
+
+	pi.registerTool({
+		name: "crew_list",
+		label: "Crew list",
+		description: "List this repository's subagents with what each is doing and its changes.",
+		promptGuidelines,
+		annotations: READ_ONLY,
+		parameters: Type.Object({}),
+		async execute(_id, _p, _signal, _u, ctx) {
+			const agents = await list(joined(crew).repo);
+			if (agents.length === 0) return text("No subagents.");
+			const blocks = await Promise.all(
+				agents.map(async (a) => {
+					const prompt = a.live?.prompt ? `\n    last prompt: ${clip(a.live.prompt, 120)}` : "";
+					const diff = (await changes(a, ctx.cwd)) || "no changes";
+					return `${a.name}: ${describeActivity(a)}${prompt}\n    ${a.workspace}\n${diff.replace(/^/gm, "    ")}`;
+				}),
+			);
+			return text(blocks.join("\n\n"));
+		},
+	});
+
+	pi.registerTool({
+		name: "crew_status",
+		label: "Crew status",
+		description: "Show a subagent's status and the last turns of its conversation.",
+		promptGuidelines,
+		annotations: READ_ONLY,
+		parameters: Type.Object({
+			name: Type.String(),
+			turns: Type.Optional(Type.Integer({ minimum: 1, description: "Messages to show (default 10)" })),
+		}),
+		async execute(_id, p) {
+			const agent = await find(joined(crew).repo, p.name);
+			const head = `${agent.name}: ${describeActivity(agent)}`;
+			if (!agent.sessionFile) return text(`${head}\n\nNo conversation yet.`);
+			return text(`${head}\n\n${await transcriptTail(agent.sessionFile, p.turns ?? 10)}`);
+		},
+	});
+
+	pi.registerTool({
+		name: "crew_land",
+		label: "Crew land",
+		description:
+			"Bring an idle subagent's work into this workspace: `squash` moves its changes into `@`, `rebase` puts its commits on top of `@`. Conflicts are recorded in the commits: check the returned log.",
+		promptGuidelines,
+		parameters: Type.Object({
+			name: Type.String(),
+			mode: StringEnum(["squash", "rebase"] as const),
+		}),
+		async execute(_id, p, signal, _u, ctx) {
+			const agent = await find(joined(crew).repo, p.name);
+			if (agent.live && agent.live.activity !== "idle") {
+				throw new Error(`"${p.name}" is ${describeActivity(agent)}; wait until it is idle.`);
+			}
+			await refreshWorkspace(agent.workspace, signal);
+			const work = `::${p.name}@ ~ ::@`;
+			const args =
+				p.mode === "squash"
+					? ["squash", "--from", work, "--into", "@", "--use-destination-message"]
+					: ["rebase", "-s", `roots(${work})`, "-o", "@"];
+			return jjWithLog(args, ctx.cwd, signal);
+		},
+	});
+
+	pi.registerTool({
+		name: "crew_stop",
+		label: "Crew stop",
+		description:
+			"Stop a subagent. With `forget`, also forget its workspace and delete its directory; that refuses changes no bookmark points to unless `force`.",
+		promptGuidelines,
+		parameters: Type.Object({
+			name: Type.String(),
+			forget: Type.Optional(Type.Boolean()),
+			force: Type.Optional(Type.Boolean({ description: "With `forget`, drop changes no bookmark points to" })),
+		}),
+		async execute(_id, p, signal, _u, ctx) {
+			const agent = await find(joined(crew).repo, p.name);
+			if (agent.live) {
+				await send(agent.id, { type: "stop", from: CAPTAIN });
+				const stopped = await until(async () => !(await readLive(agent.id)), STOP_TIMEOUT_MS, signal);
+				if (!stopped) {
+					throw new Error(`"${p.name}" did not stop; it may be busy or waiting for you in its window.`);
+				}
+			}
+			if (!p.forget) return text(`Stopped "${p.name}". Reopen it with \`/crew attach\`.`);
+			const { path, deleted } = await forgetWorkspace(ctx.cwd, p.name, p.force, signal);
+			await removeMember(agent.id);
+			return text(`Stopped "${p.name}" and forgot its workspace${deleted ? `, deleting ${path}` : ""}.`);
+		},
+	});
+}

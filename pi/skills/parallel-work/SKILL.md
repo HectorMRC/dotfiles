@@ -15,6 +15,12 @@ They share the repository's history, so commits and bookmarks made in one are vi
 2. `jj-workspace-add` with the Linear issue ID or a short slug as `name`, based on `trunk()` unless the work stacks on another revision.
 3. `jj-workspace-switch` to it, with a `kickoff` restating the task. The session moves after your response, with the conversation, and continues there.
 
+## Hand off to a subagent
+
+To keep working here while another agent takes the task, use `crew_spawn` instead of the steps above.
+It creates the workspace and starts a subagent there in its own tmux window, which the user can talk to directly.
+Give it a self-contained brief; follow it with `crew_list` and `crew_status`, and bring its work back with `crew_land`.
+
 ## Work
 
 - Only touch files inside the current workspace.
