@@ -25,6 +25,7 @@ export default function (pi: ExtensionAPI) {
 	let server: Server | undefined;
 	let timer: NodeJS.Timeout | undefined;
 	let live: Live | undefined;
+	let beforePrompt: Pick<Live, "activity" | "tool"> | undefined;
 	let inDefaultWorkspace = false;
 
 	const promptGuidelines =
@@ -173,14 +174,17 @@ export default function (pi: ExtensionAPI) {
 	pi.on("ui_prompt_start", (event) => {
 		// Titles may carry theme colours.
 		const title = event.title?.replace(/\x1b\[[0-9;]*m/g, "");
+		if (live && live.activity !== "waiting") beforePrompt = { activity: live.activity, tool: live.tool };
 		update("waiting", { prompt: live?.prompt, waitingFor: title });
 		if (crew.role !== "subagent") return;
 		tellCaptain({ type: "waiting", from: crew.name, title });
 		// tmux flags the window in its status bar.
 		process.stdout.write("\x07");
 	});
+	// Prompts also open while idle, e.g. plan mode's picker after a run settles.
 	pi.on("ui_prompt_end", () => {
-		update("working", { prompt: live?.prompt });
+		update(beforePrompt?.activity ?? "working", { prompt: live?.prompt, tool: beforePrompt?.tool });
+		beforePrompt = undefined;
 		tellCaptain({ type: "resumed", from: crew.name });
 	});
 
