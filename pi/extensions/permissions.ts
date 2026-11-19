@@ -33,8 +33,9 @@ const PATH_TOOLS: Record<string, PathTool> = {
 // A URL can leak data.
 const ALWAYS_CONFIRM = new Set(["web-fetch"]);
 
-// Only loads tool declarations; the loaded tools are checked when called.
-const ALWAYS_ALLOW = new Set(["tool_search"]);
+// `tool_search` only loads tool declarations; the loaded tools are checked when called.
+// Crew messages change no files.
+const ALWAYS_ALLOW = new Set(["tool_search", "crew_send", "crew_report"]);
 
 const READABLE_ROOTS = [
 	CACHE_DIR,
