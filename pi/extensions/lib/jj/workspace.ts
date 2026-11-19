@@ -32,7 +32,9 @@ export async function forgetWorkspace(
 	const present = await exists(path);
 	if (present && !force) {
 		await refreshWorkspace(path, signal);
-		const revset = `(trunk()..${name}@) ~ empty() ~ ::(bookmarks() | remote_bookmarks())`;
+		// Work other workspaces build on survives this one.
+		const kept = `bookmarks() | remote_bookmarks() | (working_copies() ~ ${name}@)`;
+		const revset = `(trunk()..${name}@) ~ empty() ~ ::(${kept})`;
 		const template = 'change_id.short() ++ " " ++ description.first_line() ++ "\\n"';
 		const unsaved = await jjOutput(["log", "--no-graph", "-r", revset, "-T", template], repository, signal);
 		if (unsaved) {
