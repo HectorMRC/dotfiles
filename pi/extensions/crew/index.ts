@@ -72,16 +72,8 @@ export default function (pi: ExtensionAPI) {
 					},
 				);
 				break;
+			// Only for the user; the model reads status with crew_list.
 			case "settled":
-				pi.sendMessage(
-					{
-						customType: CUSTOM_TYPE,
-						content: `${message.from} is idle.`,
-						display: false,
-						details: { from: message.from, kind: message.type },
-					},
-					{ deliverAs: "nextTurn" },
-				);
 				ctx.ui.notify(`crew: ${message.from} is idle`, "info");
 				break;
 			case "waiting":
