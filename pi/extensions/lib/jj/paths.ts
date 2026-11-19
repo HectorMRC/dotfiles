@@ -4,7 +4,8 @@ import { jjOutput } from "./run.ts";
 
 export const DEFAULT_WORKSPACE = "default";
 
-const NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+// No `..`, which revsets such as `<name>@` would read as a range.
+const NAME = /^(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
 export async function workspaceRoot(cwd: string, signal?: AbortSignal): Promise<string> {
 	return realpath(await jjOutput(["workspace", "root"], cwd, signal));
@@ -21,7 +22,9 @@ export async function defaultWorkspaceRoot(cwd: string, signal?: AbortSignal): P
 
 export function pathFor(defaultRoot: string, name: string): string {
 	if (name === DEFAULT_WORKSPACE) return defaultRoot;
-	if (!NAME.test(name)) throw new Error(`Invalid workspace name "${name}": use letters, digits, ".", "_" or "-".`);
+	if (!NAME.test(name)) {
+		throw new Error(`Invalid workspace name "${name}": use letters, digits, ".", "_" or "-", without "..".`);
+	}
 	return join(dirname(defaultRoot), `${basename(defaultRoot)}.workspaces`, name);
 }
 
