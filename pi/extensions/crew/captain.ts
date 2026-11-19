@@ -143,6 +143,18 @@ async function removeSessions(agent: Agent): Promise<void> {
 	await rmdir(dirname(agent.sessionFile)).catch(() => undefined);
 }
 
+// Undoes a spawn that failed before the subagent came up, so the name can be reused.
+async function rollBack(agent: Agent, cwd: string): Promise<void> {
+	const window = agent.tmuxWindowId;
+	const steps = [
+		async () => window && (await run("tmux", ["kill-window", "-t", window], { cwd })),
+		() => forgetWorkspace(cwd, agent.name, true),
+		() => removeSessions(agent),
+		() => removeMember(agent.id),
+	];
+	for (const step of steps) await step().catch(() => undefined);
+}
+
 export default function (pi: ExtensionAPI, crew: Crew, promptGuidelines: string[]) {
 	pi.registerTool({
 		name: "crew_spawn",
@@ -182,12 +194,17 @@ export default function (pi: ExtensionAPI, crew: Crew, promptGuidelines: string[
 				created: new Date().toISOString(),
 				readOnly: p.readOnly,
 			};
-			await writeMember(agent);
 			const fork = p.fork && sessionFile ? ["--fork", sessionFile] : [];
 			const args = ["--session-id", agent.sessionId, "-n", p.name, ...fork, "--", p.task];
-			agent.tmuxWindowId = await openWindow(agent, crewId, args, ctx.cwd);
-			await writeMember(agent);
-			await waitUntilUp(id, signal);
+			try {
+				await writeMember(agent);
+				agent.tmuxWindowId = await openWindow(agent, crewId, args, ctx.cwd);
+				await writeMember(agent);
+				await waitUntilUp(id, signal);
+			} catch (error) {
+				await rollBack(agent, ctx.cwd);
+				throw new Error(`${(error as Error).message}\nRemoved the half-started subagent "${p.name}".`);
+			}
 			return text(`Subagent "${p.name}" is running in tmux window "${p.name}", workspace ${path}.`);
 		},
 	});
