@@ -277,12 +277,14 @@ export default function (pi: ExtensionAPI, crew: Crew, promptGuidelines: string[
 		name: "crew_stop",
 		label: "Crew stop",
 		description:
-			"Stop a subagent. With `forget`, also forget its workspace and delete its directory, sessions and notes; that refuses changes no bookmark points to unless `force`.",
+			"Stop a subagent. With `forget`, also forget its workspace and delete its directory, sessions and notes; that refuses changes no bookmark or other workspace points to unless `force`.",
 		promptGuidelines,
 		parameters: Type.Object({
 			name: Type.String(),
 			forget: Type.Optional(Type.Boolean()),
-			force: Type.Optional(Type.Boolean({ description: "With `forget`, drop changes no bookmark points to" })),
+			force: Type.Optional(
+				Type.Boolean({ description: "With `forget`, drop changes no bookmark or other workspace points to" }),
+			),
 		}),
 		async execute(_id, p, signal, _u, ctx) {
 			const agent = await find(joined(crew).repo, p.name);

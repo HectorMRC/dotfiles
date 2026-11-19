@@ -35,4 +35,4 @@ Plan mode's "Hand off to a subagent" choice counts as agreement.
 Once the work is merged or bookmarked:
 
 1. `jj-workspace-switch` to `default`.
-2. `jj-workspace-forget` the workspace. It refuses while there are changes no bookmark points to; only pass `force` if the user agrees to drop them.
+2. `jj-workspace-forget` the workspace. It refuses while there are changes no bookmark or other workspace points to; only pass `force` if the user agrees to drop them.

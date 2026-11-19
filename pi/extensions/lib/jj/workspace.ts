@@ -39,7 +39,7 @@ export async function forgetWorkspace(
 		const unsaved = await jjOutput(["log", "--no-graph", "-r", revset, "-T", template], repository, signal);
 		if (unsaved) {
 			throw new Error(
-				`Workspace "${name}" has changes no bookmark points to:\n${unsaved}\nSet a bookmark or pass \`force\`.`,
+				`Workspace "${name}" has changes no bookmark or other workspace points to:\n${unsaved}\nSet a bookmark or pass \`force\`.`,
 			);
 		}
 	}
