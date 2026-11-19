@@ -1,4 +1,4 @@
-import { chmod, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { chmod, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ensureDir, liveFile, memberFile, runtimeDir, stateDir } from "./paths.ts";
 
@@ -33,8 +33,10 @@ export interface Agent extends Member {
 }
 
 // Sticky files are exempt from the 6-hour cleanup the XDG spec allows in the runtime directory.
+const STICKY = 0o1600;
+
 export async function markSticky(path: string): Promise<void> {
-	await chmod(path, 0o1600).catch(() => undefined);
+	await chmod(path, STICKY).catch(() => undefined);
 }
 
 async function readJson<T>(path: string): Promise<T | undefined> {
@@ -45,9 +47,24 @@ async function readJson<T>(path: string): Promise<T | undefined> {
 	}
 }
 
+let writes = 0;
+
+// Readers never see a half-written file, which would look like a stopped agent.
+async function writeAtomic(path: string, data: string, mode: number): Promise<void> {
+	const temp = `${path}.${process.pid}.${writes++}.tmp`;
+	try {
+		await writeFile(temp, data, { mode });
+		await chmod(temp, mode);
+		await rename(temp, path);
+	} catch (error) {
+		await rm(temp, { force: true });
+		throw error;
+	}
+}
+
 export async function writeMember(member: Member): Promise<void> {
 	await ensureDir(stateDir());
-	await writeFile(memberFile(member.id), `${JSON.stringify(member, null, "\t")}\n`, { mode: 0o600 });
+	await writeAtomic(memberFile(member.id), `${JSON.stringify(member, null, "\t")}\n`, 0o600);
 }
 
 export const readMember = (id: string) => readJson<Member>(memberFile(id));
@@ -58,9 +75,7 @@ export async function removeMember(id: string): Promise<void> {
 
 export async function writeLive(live: Live): Promise<void> {
 	await ensureDir(runtimeDir());
-	const path = liveFile(live.id);
-	await writeFile(path, `${JSON.stringify(live)}\n`);
-	await markSticky(path);
+	await writeAtomic(liveFile(live.id), `${JSON.stringify(live)}\n`, STICKY);
 }
 
 export async function removeLive(id: string): Promise<void> {
