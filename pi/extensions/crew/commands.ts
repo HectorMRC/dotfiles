@@ -1,7 +1,7 @@
 import type { ExtensionAPI, ExtensionCommandContext } from "@earendil-works/pi-coding-agent";
 import { fail, run } from "../lib/run-command.ts";
 import { openWindow, requireTmux, waitUntilUp } from "./captain.ts";
-import { type Agent, describeActivity, list } from "./registry.ts";
+import { type Agent, describeActivity, list, writeMember } from "./registry.ts";
 import { type Crew, CUSTOM_TYPE, joined } from "./state.ts";
 
 const waitingFirst = (a: Agent, b: Agent) =>
@@ -33,7 +33,8 @@ async function focus(crew: Crew, ctx: ExtensionCommandContext, name: string) {
 	const agents = (await list(joined(crew).repo)).filter((a) => a.live).sort(waitingFirst);
 	const agent = name ? agents.find((a) => a.name === name) : await pick(ctx, agents, "Switch to subagent");
 	if (!agent) return ctx.ui.notify(name ? `No running subagent "${name}".` : "No running subagents.", "info");
-	const result = await run("tmux", ["select-window", "-t", `=${agent.name}`], { cwd: ctx.cwd });
+	const target = agent.tmuxWindowId ?? `=${agent.name}`;
+	const result = await run("tmux", ["select-window", "-t", target], { cwd: ctx.cwd });
 	if (result.code !== 0) fail("tmux select-window", result);
 }
 
@@ -43,7 +44,9 @@ async function attach(crew: Crew, ctx: ExtensionCommandContext, name: string) {
 	const stopped = (await list(joined(crew).repo)).filter((a) => !a.live);
 	const agent = name ? stopped.find((a) => a.name === name) : await pick(ctx, stopped, "Reopen subagent");
 	if (!agent) return ctx.ui.notify(name ? `No stopped subagent "${name}".` : "No stopped subagents.", "info");
-	await openWindow(agent, id, ["--session", agent.sessionFile ?? agent.sessionId], ctx.cwd);
+	const tmuxWindowId = await openWindow(agent, id, ["--session", agent.sessionFile ?? agent.sessionId], ctx.cwd);
+	const { live: _, ...member } = agent;
+	await writeMember({ ...member, tmuxWindowId });
 	await waitUntilUp(agent.id);
 	ctx.ui.notify(`Reopened "${agent.name}" in tmux window "${agent.name}".`, "info");
 	await refreshWidget(crew);

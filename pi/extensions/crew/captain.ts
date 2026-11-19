@@ -38,12 +38,16 @@ export function requireTmux(): void {
 	if (!process.env.TMUX) throw new Error("Crew subagents run in tmux windows; start this pi inside tmux.");
 }
 
-export async function openWindow(agent: Agent, crewId: string, piArgs: string[], cwd: string): Promise<void> {
+// Window names can repeat across repositories; ids cannot.
+export async function openWindow(agent: Agent, crewId: string, piArgs: string[], cwd: string): Promise<string> {
 	const result = await run(
 		"tmux",
 		[
 			"new-window",
 			"-d",
+			"-P",
+			"-F",
+			"#{window_id}",
 			"-n",
 			agent.name,
 			"-c",
@@ -61,6 +65,7 @@ export async function openWindow(agent: Agent, crewId: string, piArgs: string[],
 		{ cwd },
 	);
 	if (result.code !== 0) fail("tmux new-window", result);
+	return result.stdout.trim();
 }
 
 export async function waitUntilUp(id: string, signal?: AbortSignal): Promise<void> {
@@ -180,7 +185,8 @@ export default function (pi: ExtensionAPI, crew: Crew, promptGuidelines: string[
 			await writeMember(agent);
 			const fork = p.fork && sessionFile ? ["--fork", sessionFile] : [];
 			const args = ["--session-id", agent.sessionId, "-n", p.name, ...fork, "--", p.task];
-			await openWindow(agent, crewId, args, ctx.cwd);
+			agent.tmuxWindowId = await openWindow(agent, crewId, args, ctx.cwd);
+			await writeMember(agent);
 			await waitUntilUp(id, signal);
 			return text(`Subagent "${p.name}" is running in tmux window "${p.name}", workspace ${path}.`);
 		},

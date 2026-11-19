@@ -13,6 +13,7 @@ export interface Member {
 	created: string;
 	sessionFile?: string;
 	readOnly?: boolean;
+	tmuxWindowId?: string;
 }
 
 export type Activity = "idle" | "working" | "waiting";
