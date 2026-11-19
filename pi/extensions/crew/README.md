@@ -55,7 +55,7 @@ A subagent waiting for a confirmation also rings the bell, which tmux flags in i
 `crew_stop` with `forget` removes everything a subagent left: its workspace, membership, pi sessions, and the notes it last wrote.
 
 Ids are `<repo>-<hash>` for the captain and `<repo>-<hash>.<name>` for subagents, where `<hash>` comes from the repository's full path.
-Without `$XDG_RUNTIME_DIR`, sockets go to `$TMPDIR/pi-<uid>/crew`.
+Without `$XDG_RUNTIME_DIR`, the runtime files go to `$TMPDIR/pi-<uid>/pi/crew`.
 
 ## Permissions
 
