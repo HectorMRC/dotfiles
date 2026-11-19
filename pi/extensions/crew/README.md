@@ -60,4 +60,5 @@ Without `$XDG_RUNTIME_DIR`, the runtime files go to `$TMPDIR/pi-<uid>/pi/crew`.
 ## Permissions
 
 Subagents follow `permissions.ts` like any session, so every edit and write asks in the subagent's window.
-To let agents edit freely inside their workspace, set `inside: "allow"` for `edit` and `write` in its `PATH_TOOLS`.
+To let agents edit freely inside their working directory, set `inside: "allow"` for `edit` and `write` in its `PATH_TOOLS`.
+That applies to every session, the captain included; to limit it to subagents, also check `PI_CREW_ID`.
