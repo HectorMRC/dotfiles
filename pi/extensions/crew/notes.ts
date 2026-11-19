@@ -53,27 +53,12 @@ export async function removeNotes(repo: string, author: string): Promise<number>
 }
 
 export function registerNoteTools(pi: ExtensionAPI, crew: Crew, promptGuidelines: string[]) {
-	const guidelines = [
-		...promptGuidelines,
-		"Use `crew_note_write` to share findings, decisions or conventions the rest of the crew needs; keep each note short, with a one-line summary first.",
-	];
-
-	pi.registerTool({
-		name: "crew_note_write",
-		label: "Crew note write",
-		description: "Create or replace a note shared with the whole crew of this repository.",
-		promptGuidelines: guidelines,
-		parameters: Type.Object({
-			title: Type.String(),
-			content: Type.String({ description: "Markdown; start with a one-line summary" }),
-		}),
-		async execute(_id, p) {
-			const dir = await ensureDir(notesDir(joined(crew).repo));
-			const path = join(dir, fileName(p.title));
-			await writeFile(path, `---\nauthor: ${crew.name}\n---\n# ${p.title}\n\n${p.content.trim()}\n`);
-			return text(`Saved note "${p.title}".`);
-		},
-	});
+	const guidelines = crew.readOnly
+		? promptGuidelines
+		: [
+				...promptGuidelines,
+				"Use `crew_note_write` to share findings, decisions or conventions the rest of the crew needs; keep each note short, with a one-line summary first.",
+			];
 
 	pi.registerTool({
 		name: "crew_note_read",
@@ -90,6 +75,24 @@ export function registerNoteTools(pi: ExtensionAPI, crew: Crew, promptGuidelines
 				throw new Error(`No note "${p.title}".`);
 			});
 			return text(parse(content).body);
+		},
+	});
+
+	if (crew.readOnly) return;
+	pi.registerTool({
+		name: "crew_note_write",
+		label: "Crew note write",
+		description: "Create or replace a note shared with the whole crew of this repository.",
+		promptGuidelines: guidelines,
+		parameters: Type.Object({
+			title: Type.String(),
+			content: Type.String({ description: "Markdown; start with a one-line summary" }),
+		}),
+		async execute(_id, p) {
+			const dir = await ensureDir(notesDir(joined(crew).repo));
+			const path = join(dir, fileName(p.title));
+			await writeFile(path, `---\nauthor: ${crew.name}\n---\n# ${p.title}\n\n${p.content.trim()}\n`);
+			return text(`Saved note "${p.title}".`);
 		},
 	});
 }
