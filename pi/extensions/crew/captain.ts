@@ -122,7 +122,7 @@ function workOf(name: string): string {
 }
 
 async function changes(agent: Agent, cwd: string): Promise<string> {
-	return jjOutput(["diff", "--stat", "-r", `${agent.name}@`], cwd).catch(() => "?");
+	return jjOutput(["diff", "--stat", "-r", workOf(agent.name)], cwd).catch(() => "?");
 }
 
 // Pi's default per-directory session folder.
