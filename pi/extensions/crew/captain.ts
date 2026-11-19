@@ -8,7 +8,7 @@ import { addWorkspace, forgetWorkspace, refreshWorkspace } from "../lib/jj/works
 import { fail, run } from "../lib/run-command.ts";
 import { READ_ONLY, text } from "../lib/tool-result.ts";
 import { removeNotes } from "./notes.ts";
-import { agentId, socketPath } from "./paths.ts";
+import { agentId, checkSocketPath } from "./paths.ts";
 import {
 	type Agent,
 	describeActivity,
@@ -176,7 +176,7 @@ export default function (pi: ExtensionAPI, crew: Crew, promptGuidelines: string[
 			const { id: crewId, repo } = joined(crew);
 			if (p.name === CAPTAIN) throw new Error(`"${CAPTAIN}" is reserved.`);
 			const id = agentId(repo, p.name);
-			socketPath(id);
+			checkSocketPath(id);
 			if (await readMember(id)) {
 				throw new Error(`Subagent "${p.name}" already exists; use \`/crew attach\` or \`crew_stop\`.`);
 			}

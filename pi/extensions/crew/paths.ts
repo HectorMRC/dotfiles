@@ -25,10 +25,14 @@ export async function ensureDir(path: string): Promise<string> {
 	return path;
 }
 
-export function socketPath(id: string): string {
+export function checkSocketPath(id: string): void {
 	const path = join(runtimeDir(), `${id}.sock`);
 	if (Buffer.byteLength(path) > MAX_SOCKET_PATH) throw new Error(`Socket path too long for "${id}": ${path}`);
-	return path;
+}
+
+export function socketPath(id: string): string {
+	checkSocketPath(id);
+	return join(runtimeDir(), `${id}.sock`);
 }
 
 export function liveFile(id: string): string {
