@@ -1,7 +1,7 @@
 import type { Server } from "node:net";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { Box, Text } from "@earendil-works/pi-tui";
-import { mainRoot } from "../lib/jj/paths.ts";
+import { mainRoot, workspaceRoot } from "../lib/jj/paths.ts";
 import registerCommands, { refreshWidget } from "./commands.ts";
 import registerCaptainTools from "./captain.ts";
 import { noteIndex, registerNoteTools } from "./notes.ts";
@@ -16,11 +16,15 @@ interface CrewDetails {
 	kind: Message["type"];
 }
 
+const HAND_OFF =
+	"Before changing files for a task with several steps, ask the user whether to hand it to a subagent with `crew_spawn` instead of working here. Ask once per task; if they decline, continue here. Skip this for questions, reviews and small fixes, and when the user already chose where to do the work, such as by executing a plan.";
+
 export default function (pi: ExtensionAPI) {
 	const crew = fromEnv();
 	let server: Server | undefined;
 	let timer: NodeJS.Timeout | undefined;
 	let live: Live | undefined;
+	let inDefaultWorkspace = false;
 
 	const promptGuidelines =
 		crew.role === "captain"
@@ -110,6 +114,7 @@ export default function (pi: ExtensionAPI) {
 		crew.ctx = ctx;
 		try {
 			crew.repo = await mainRoot(ctx.cwd);
+			inDefaultWorkspace = (await workspaceRoot(ctx.cwd)) === crew.repo;
 		} catch {
 			return;
 		}
@@ -153,7 +158,7 @@ export default function (pi: ExtensionAPI) {
 		if (!crew.repo || !crew.id) return;
 		const role =
 			crew.role === "captain"
-				? "You are the captain of this repository's crew. Subagents are addressed by name."
+				? `You are the captain of this repository's crew. Subagents are addressed by name.${inDefaultWorkspace ? `\n\n${HAND_OFF}` : ""}`
 				: `You are crew subagent "${crew.name}", working in your own jj workspace. The captain is addressed as "${CAPTAIN}".`;
 		const index = await noteIndex(crew.repo);
 		event.systemPromptOptions.sections.crew = `${role}\n\nShared notes (read with \`crew_note_read\`):\n${index || "(none yet)"}`;

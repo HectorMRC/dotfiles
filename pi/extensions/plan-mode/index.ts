@@ -10,6 +10,9 @@ const NORMAL_MODE_TOOLS = ["read", "edit", "write", "rg", "fd", "ls"];
 const PLAN_MANAGED_TOOLS = new Set<string>([...PLAN_MODE_TOOLS, ...NORMAL_MODE_TOOLS]);
 // Loads deferred tools, such as MCP ones. Plan mode keeps only the read-only matches.
 const TOOL_SEARCH = "tool_search";
+// From the crew extension.
+const CREW_SPAWN = "crew_spawn";
+const HAND_OFF_CHOICE = "Hand off to a subagent";
 
 const DONE_TAG_INSTRUCTIONS = `Mark each step as soon as it is finished: write [DONE:n] (n = step number) in your
 visible response text, never only in reasoning, right after completing step n, before starting the next step.
@@ -312,13 +315,30 @@ Do not execute the plan until the execute message arrives.`,
 		persistState();
 
 		const todoListText = todoItems.map((t, i) => `${i + 1}. ☐ ${t.text}`).join("\n");
+		const canHandOff = pi.getAllTools().some((t) => t.name === CREW_SPAWN);
 		const choice = await ctx.ui.select("Plan mode - what next?", [
 			"Execute the plan (track progress)",
+			...(canHandOff ? [HAND_OFF_CHOICE] : []),
 			"Stay in plan mode",
 			"Refine the plan",
 		]);
 
-		if (choice?.startsWith("Execute")) {
+		if (choice === HAND_OFF_CHOICE) {
+			const steps = todoItems.map((t, i) => `${i + 1}. ${t.text}`).join("\n");
+			planModeEnabled = false;
+			todoItems = [];
+			restoreNormalModeTools();
+			updateStatus(ctx);
+			persistState();
+			pi.sendMessage(
+				{
+					customType: "plan-mode-hand-off",
+					content: `Hand the plan to a subagent with \`${CREW_SPAWN}\` instead of executing it here. Pick a short name, and make the task a self-contained brief: the steps below plus the context from this conversation they depend on.\n\nSteps:\n${steps}`,
+					display: true,
+				},
+				{ triggerTurn: true, deliverAs: "followUp" },
+			);
+		} else if (choice?.startsWith("Execute")) {
 			const firstTodoItem = todoItems[0];
 			if (!firstTodoItem) return;
 

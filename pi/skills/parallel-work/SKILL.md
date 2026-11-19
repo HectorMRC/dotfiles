@@ -20,6 +20,8 @@ They share the repository's history, so commits and bookmarks made in one are vi
 To keep working here while another agent takes the task, use `crew_spawn` instead of the steps above.
 It creates the workspace and starts a subagent there in its own tmux window, which the user can talk to directly.
 Give it a self-contained brief; follow it with `crew_list` and `crew_status`, and bring its work back with `crew_land`.
+Only hand off when the user agrees.
+Plan mode's "Hand off to a subagent" choice counts as agreement.
 
 ## Work
 

@@ -23,6 +23,11 @@ Only one captain per repository: a second one gets the crew tools disabled.
 | `crew_report` | subagent | Tell the captain the task is done |
 | `crew_note_write`, `crew_note_read` | both | Notes shared by the whole crew; their index is in every agent's system prompt |
 
+## Hand-off
+
+When the captain runs in the `default` workspace, it asks before working on a task with several steps whether to hand it to a subagent instead.
+Plan mode's "what next?" picker also offers "Hand off to a subagent", which sends the plan to `crew_spawn`.
+
 ## Commands
 
 - `/crew [name]` switches to a subagent's tmux window, those waiting for you first.
