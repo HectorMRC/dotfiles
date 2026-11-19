@@ -197,12 +197,14 @@ export default function (pi: ExtensionAPI, crew: Crew, promptGuidelines: string[
 				readOnly: p.readOnly,
 			};
 			const fork = p.fork && sessionFile ? ["--fork", sessionFile] : [];
-			const args = ["--session-id", agent.sessionId, "-n", p.name, ...fork, "--", p.task];
+			const args = ["--session-id", agent.sessionId, "-n", p.name, ...fork];
 			try {
 				await writeMember(agent);
 				agent.tmuxWindowId = await openWindow(agent, crewId, args, ctx.cwd);
 				await writeMember(agent);
 				await waitUntilUp(id, signal);
+				// Over the socket rather than argv, which other users can read.
+				await send(id, { type: "message", from: CAPTAIN, text: p.task });
 			} catch (error) {
 				await rollBack(agent, ctx.cwd);
 				throw new Error(`${(error as Error).message}\nRemoved the half-started subagent "${p.name}".`);
