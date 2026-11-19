@@ -4,7 +4,7 @@ import { text } from "../lib/tool-result.ts";
 import { send } from "./socket.ts";
 import { CAPTAIN, type Crew, idOf } from "./state.ts";
 
-// Both roles can message any agent of the crew.
+// Both roles can message any agent of the crew, except read-only subagents.
 export function registerSend(pi: ExtensionAPI, crew: Crew, promptGuidelines: string[]) {
 	pi.registerTool({
 		name: "crew_send",
@@ -18,6 +18,10 @@ export function registerSend(pi: ExtensionAPI, crew: Crew, promptGuidelines: str
 		}),
 		async execute(_id, p) {
 			if (p.to === crew.name) throw new Error("That is this agent.");
+			// Otherwise a reviewer reading hostile content could make a writable subagent act.
+			if (crew.readOnly && p.to !== CAPTAIN) {
+				throw new Error(`A read-only subagent can only message \`${CAPTAIN}\`.`);
+			}
 			await send(idOf(crew, p.to), { type: "message", from: crew.name, text: p.message, urgent: p.urgent });
 			return text(`Sent to "${p.to}".`);
 		},
