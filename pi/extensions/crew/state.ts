@@ -12,6 +12,7 @@ export interface Crew {
 	repo?: string;
 	// The captain's id, for subagents.
 	captain?: string;
+	readOnly?: boolean;
 	ctx?: ExtensionContext;
 }
 
@@ -19,7 +20,8 @@ export function fromEnv(): Crew {
 	const id = process.env.PI_CREW_ID;
 	const name = process.env.PI_CREW_NAME;
 	const captain = process.env.PI_CREW_CAPTAIN;
-	if (id && name && captain) return { role: "subagent", id, name, captain };
+	const readOnly = process.env.PI_CREW_READ_ONLY === "1";
+	if (id && name && captain) return { role: "subagent", id, name, captain, readOnly };
 	return { role: "captain", name: CAPTAIN };
 }
 

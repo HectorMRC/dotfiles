@@ -12,6 +12,7 @@ export interface Member {
 	captain: string;
 	created: string;
 	sessionFile?: string;
+	readOnly?: boolean;
 }
 
 export type Activity = "idle" | "working" | "waiting";

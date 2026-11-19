@@ -8,6 +8,21 @@ description: Review the changes of a local or remote branch against trunk, looki
 Read only.
 Never edit files, commit, push, or comment on a PR.
 
+## Review in a subagent
+
+When `crew_spawn` is available, offer to review in a subagent, so the review sees the branch's actual files and nothing interferes with it.
+Only do it if the user agrees.
+
+1. Find the head to review: `<bookmark>@origin` for a branch or PR (see step 1 for finding it), or `@` for the current work.
+2. `crew_spawn` with:
+    - `name`: `review-<slug>`, the bookmark or a short slug with `/` replaced by `-`;
+    - `revision`: that head;
+    - `readOnly`: true;
+    - `task`: review the local changes, `trunk()..@`, with the `code-review` skill, mention the PR if any, and send the full result with `crew_report`.
+3. Once the report arrives and the user has read it, remove the reviewer with `crew_stop` and `forget`.
+
+In the subagent, the branch is its local work, so the steps below apply as for a local review.
+
 ## 1. Find the changes
 
 Pick the target:

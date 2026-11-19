@@ -52,6 +52,7 @@ export async function openWindow(agent: Agent, crewId: string, piArgs: string[],
 			`PI_CREW_NAME=${agent.name}`,
 			"-e",
 			`PI_CREW_CAPTAIN=${crewId}`,
+			...(agent.readOnly ? ["-e", "PI_CREW_READ_ONLY=1"] : []),
 			"pi",
 			...piArgs,
 		],
@@ -131,6 +132,7 @@ export default function (pi: ExtensionAPI, crew: Crew, promptGuidelines: string[
 			}),
 			revision: Type.Optional(Type.String({ description: "Base of its workspace (default: trunk())" })),
 			fork: Type.Optional(Type.Boolean({ description: "Start from a copy of this conversation" })),
+			readOnly: Type.Optional(Type.Boolean({ description: "Allow only read-only tools, e.g. for reviews" })),
 		}),
 		async execute(_id, p, signal, _u, ctx) {
 			requireTmux();
@@ -153,6 +155,7 @@ export default function (pi: ExtensionAPI, crew: Crew, promptGuidelines: string[
 				sessionId: `crew-${p.name}-${Date.now().toString(36)}`,
 				captain: crewId,
 				created: new Date().toISOString(),
+				readOnly: p.readOnly,
 			};
 			await writeMember(agent);
 			const fork = p.fork && sessionFile ? ["--fork", sessionFile] : [];

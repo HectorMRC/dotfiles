@@ -5,6 +5,7 @@ import { mainRoot, workspaceRoot } from "../lib/jj/paths.ts";
 import registerCommands, { refreshWidget } from "./commands.ts";
 import registerCaptainTools from "./captain.ts";
 import { noteIndex, registerNoteTools } from "./notes.ts";
+import registerReadOnly from "./read-only.ts";
 import { agentId } from "./paths.ts";
 import { type Activity, type Live, readMember, removeLive, writeLive, writeMember } from "./registry.ts";
 import { close, listen, type Message, send } from "./socket.ts";
@@ -17,7 +18,7 @@ interface CrewDetails {
 }
 
 const HAND_OFF =
-	"Before changing files for a task with several steps, ask the user whether to hand it to a subagent with `crew_spawn` instead of working here. Ask once per task; if they decline, continue here. Skip this for questions, reviews and small fixes, and when the user already chose where to do the work, such as by executing a plan.";
+	"Before changing files for a task with several steps, ask the user whether to hand it to a subagent with `crew_spawn` instead of working here. Ask once per task; if they decline, continue here. Skip this for questions and small fixes, and when the user already chose where to do the work, such as by executing a plan. For reviews of a branch, PR or larger work, offer a read-only review subagent as the `code-review` skill describes.";
 
 export default function (pi: ExtensionAPI) {
 	const crew = fromEnv();
@@ -41,6 +42,7 @@ export default function (pi: ExtensionAPI) {
 	else registerSubagentTools(pi, crew, promptGuidelines);
 	registerNoteTools(pi, crew, promptGuidelines);
 	registerCommands(pi, crew);
+	registerReadOnly(pi, crew);
 
 	pi.registerMessageRenderer<CrewDetails>(CUSTOM_TYPE, (message, { outputPad }, theme) => {
 		const from = message.details?.from ?? "crew";
@@ -159,7 +161,7 @@ export default function (pi: ExtensionAPI) {
 		const role =
 			crew.role === "captain"
 				? `You are the captain of this repository's crew. Subagents are addressed by name.${inDefaultWorkspace ? `\n\n${HAND_OFF}` : ""}`
-				: `You are crew subagent "${crew.name}", working in your own jj workspace. The captain is addressed as "${CAPTAIN}".`;
+				: `You are crew subagent "${crew.name}", working in your own jj workspace. The captain is addressed as "${CAPTAIN}".${crew.readOnly ? " You are read-only: never change files." : ""}`;
 		const index = await noteIndex(crew.repo);
 		event.systemPromptOptions.sections.crew = `${role}\n\nShared notes (read with \`crew_note_read\`):\n${index || "(none yet)"}`;
 	});
