@@ -20,11 +20,16 @@ export async function defaultWorkspaceRoot(cwd: string, signal?: AbortSignal): P
 	return realpath(dirname(dirname(target)));
 }
 
-export function pathFor(defaultRoot: string, name: string): string {
-	if (name === DEFAULT_WORKSPACE) return defaultRoot;
+export function checkName(name: string): string {
 	if (!NAME.test(name)) {
 		throw new Error(`Invalid workspace name "${name}": use letters, digits, ".", "_" or "-", without "..".`);
 	}
+	return name;
+}
+
+export function pathFor(defaultRoot: string, name: string): string {
+	if (name === DEFAULT_WORKSPACE) return defaultRoot;
+	checkName(name);
 	return join(dirname(defaultRoot), `${basename(defaultRoot)}.workspaces`, name);
 }
 

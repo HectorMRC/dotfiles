@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { chmod, mkdir } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
+import { checkName } from "../lib/jj/paths.ts";
 
 // Linux `sun_path` holds 108 bytes including the terminating NUL.
 const MAX_SOCKET_PATH = 107;
@@ -25,27 +26,37 @@ export async function ensureDir(path: string): Promise<string> {
 	return path;
 }
 
+// Ids come from names other agents choose, so they must not escape the runtime directory.
+function inRuntimeDir(id: string, extension: string): string {
+	const path = join(runtimeDir(), `${id}.${extension}`);
+	if (dirname(path) !== runtimeDir()) throw new Error(`Invalid agent id "${id}".`);
+	return path;
+}
+
 export function checkSocketPath(id: string): void {
-	const path = join(runtimeDir(), `${id}.sock`);
-	if (Buffer.byteLength(path) > MAX_SOCKET_PATH) throw new Error(`Socket path too long for "${id}": ${path}`);
+	socketPath(id);
 }
 
 export function socketPath(id: string): string {
-	checkSocketPath(id);
-	return join(runtimeDir(), `${id}.sock`);
+	const path = inRuntimeDir(id, "sock");
+	if (Buffer.byteLength(path) > MAX_SOCKET_PATH) throw new Error(`Socket path too long for "${id}": ${path}`);
+	return path;
 }
 
 export function liveFile(id: string): string {
-	return join(runtimeDir(), `${id}.json`);
+	return inRuntimeDir(id, "json");
 }
 
 export function memberFile(id: string): string {
-	return join(stateDir(), `${id}.json`);
+	const path = join(stateDir(), `${id}.json`);
+	if (dirname(path) !== stateDir()) throw new Error(`Invalid agent id "${id}".`);
+	return path;
 }
 
 // One crew per repository: the captain is `<repo>-<hash>`, subagents are `<repo>-<hash>.<name>`.
 // The hash of the full path keeps same-named repositories apart.
 export function agentId(main: string, name?: string): string {
+	if (name) checkName(name);
 	const crew = `${basename(main)}-${createHash("sha256").update(main).digest("hex").slice(0, 8)}`;
 	return name ? `${crew}.${name}` : crew;
 }
