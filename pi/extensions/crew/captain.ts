@@ -116,6 +116,11 @@ async function transcriptTail(sessionFile: string, count: number): Promise<strin
 		.join("\n\n");
 }
 
+// A subagent's own work: what it added on top of what `@` already has, never immutable history.
+function workOf(name: string): string {
+	return `mutable() & (::${name}@ ~ ::@)`;
+}
+
 async function changes(agent: Agent, cwd: string): Promise<string> {
 	return jjOutput(["diff", "--stat", "-r", `${agent.name}@`], cwd).catch(() => "?");
 }
@@ -236,7 +241,7 @@ export default function (pi: ExtensionAPI, crew: Crew, promptGuidelines: string[
 				throw new Error(`"${p.name}" is ${describeActivity(agent)}; wait until it is idle.`);
 			}
 			await refreshWorkspace(agent.workspace, signal);
-			const work = `::${p.name}@ ~ ::@`;
+			const work = workOf(p.name);
 			const args =
 				p.mode === "squash"
 					? ["squash", "--from", work, "--into", "@", "--use-destination-message"]
