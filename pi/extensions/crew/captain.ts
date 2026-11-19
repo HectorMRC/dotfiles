@@ -287,7 +287,8 @@ export default function (pi: ExtensionAPI, crew: Crew, promptGuidelines: string[
 		async execute(_id, p, signal, _u, ctx) {
 			const agent = await find(joined(crew).repo, p.name);
 			if (agent.live) {
-				await send(agent.id, { type: "stop", from: CAPTAIN });
+				// The agent may exit before its reply arrives; the poll below decides.
+				await send(agent.id, { type: "stop", from: CAPTAIN }).catch(() => undefined);
 				const stopped = await until(async () => !(await readLive(agent.id)), STOP_TIMEOUT_MS, signal);
 				if (!stopped) {
 					throw new Error(`"${p.name}" did not stop; it may be busy or waiting for you in its window.`);

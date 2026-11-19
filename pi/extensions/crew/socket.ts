@@ -46,7 +46,13 @@ export function send(id: string, message: Message, timeoutMs = TIMEOUT_MS): Prom
 			reject(down ? new Error(`"${id}" is not running.`) : error);
 		});
 		socket.on("connect", () => socket.write(`${JSON.stringify(message)}\n`));
+		let replied = false;
+		socket.on("close", () => {
+			clearTimeout(timer);
+			if (!replied) reject(new Error(`"${id}" closed the connection without answering.`));
+		});
 		readLine(socket, (line) => {
+			replied = true;
 			clearTimeout(timer);
 			socket.end();
 			let reply: Reply;
