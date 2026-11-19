@@ -1,4 +1,4 @@
-import { readFile, rm, rmdir } from "node:fs/promises";
+import { readdir, readFile, rm, rmdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { StringEnum } from "@earendil-works/pi-ai";
 import { type ExtensionAPI, getAgentDir } from "@earendil-works/pi-coding-agent";
@@ -135,12 +135,14 @@ function sessionsDir(workspace: string): string {
 	return join(getAgentDir(), "sessions", `--${workspace.slice(1).replace(/[/\\:]/g, "-")}--`);
 }
 
+// Only the subagent's own sessions: the user may have started others in its workspace.
 async function removeSessions(agent: Agent): Promise<void> {
-	await rm(sessionsDir(agent.workspace), { recursive: true, force: true });
-	if (!agent.sessionFile) return;
-	await rm(agent.sessionFile, { force: true });
-	// Only when empty: a custom session folder may be shared.
-	await rmdir(dirname(agent.sessionFile)).catch(() => undefined);
+	const dir = sessionsDir(agent.workspace);
+	const own = (await readdir(dir).catch(() => [])).filter((f) => f.endsWith(`_${agent.sessionId}.jsonl`));
+	const files = [...own.map((f) => join(dir, f)), ...(agent.sessionFile ? [agent.sessionFile] : [])];
+	await Promise.all(files.map((f) => rm(f, { force: true })));
+	const dirs = new Set([dir, ...files.map((f) => dirname(f))]);
+	await Promise.all([...dirs].map((d) => rmdir(d).catch(() => undefined)));
 }
 
 // Undoes a spawn that failed before the subagent came up, so the name can be reused.
