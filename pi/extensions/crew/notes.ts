@@ -1,4 +1,4 @@
-import { readdir, readFile, writeFile } from "node:fs/promises";
+import { readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
@@ -15,7 +15,14 @@ function fileName(title: string): string {
 	return `${slug}.md`;
 }
 
-async function notes(repo: string): Promise<{ file: string; title: string; summary: string }[]> {
+const AUTHOR = /^---\nauthor: (.*)\n---\n/;
+
+function parse(content: string): { author?: string; body: string } {
+	const match = content.match(AUTHOR);
+	return match ? { author: match[1], body: content.slice(match[0].length) } : { body: content };
+}
+
+async function notes(repo: string): Promise<{ file: string; title: string; summary: string; author?: string }[]> {
 	const dir = notesDir(repo);
 	let files: string[];
 	try {
@@ -25,16 +32,24 @@ async function notes(repo: string): Promise<{ file: string; title: string; summa
 	}
 	return Promise.all(
 		files.map(async (file) => {
-			const lines = (await readFile(join(dir, file), "utf8")).split("\n");
+			const { author, body } = parse(await readFile(join(dir, file), "utf8"));
+			const lines = body.split("\n");
 			const title = lines[0]?.replace(/^#\s*/, "") || file;
 			const summary = lines.slice(1).find((l) => l.trim() && !l.startsWith("#")) ?? "";
-			return { file, title, summary: summary.trim().slice(0, 120) };
+			return { file, title, summary: summary.trim().slice(0, 120), author };
 		}),
 	);
 }
 
 export async function noteIndex(repo: string): Promise<string> {
 	return (await notes(repo)).map((n) => `- ${n.title}${n.summary ? `: ${n.summary}` : ""}`).join("\n");
+}
+
+// Notes last written by `author`.
+export async function removeNotes(repo: string, author: string): Promise<number> {
+	const own = (await notes(repo)).filter((n) => n.author === author);
+	await Promise.all(own.map((n) => rm(join(notesDir(repo), n.file), { force: true })));
+	return own.length;
 }
 
 export function registerNoteTools(pi: ExtensionAPI, crew: Crew, promptGuidelines: string[]) {
@@ -55,7 +70,7 @@ export function registerNoteTools(pi: ExtensionAPI, crew: Crew, promptGuidelines
 		async execute(_id, p) {
 			const dir = await ensureDir(notesDir(joined(crew).repo));
 			const path = join(dir, fileName(p.title));
-			await writeFile(path, `# ${p.title}\n\n${p.content.trim()}\n`);
+			await writeFile(path, `---\nauthor: ${crew.name}\n---\n# ${p.title}\n\n${p.content.trim()}\n`);
 			return text(`Saved note "${p.title}".`);
 		},
 	});
@@ -74,7 +89,7 @@ export function registerNoteTools(pi: ExtensionAPI, crew: Crew, promptGuidelines
 			const content = await readFile(path, "utf8").catch(() => {
 				throw new Error(`No note "${p.title}".`);
 			});
-			return text(content);
+			return text(parse(content).body);
 		},
 	});
 }

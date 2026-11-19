@@ -18,7 +18,7 @@ Only one captain per repository: a second one gets the crew tools disabled.
 | `crew_list` | captain | Subagents, what each is doing, and their changes |
 | `crew_status` | captain | Last turns of a subagent's conversation, without model calls |
 | `crew_land` | captain | `squash` an idle subagent's changes into `@`, or `rebase` its commits onto `@` |
-| `crew_stop` | captain | Stop a subagent; with `forget`, also forget its workspace |
+| `crew_stop` | captain | Stop a subagent; with `forget`, also remove its workspace, sessions and notes |
 | `crew_send` | both | Message `captain` or a subagent; `urgent` delivers before its next model call |
 | `crew_report` | subagent | Tell the captain the task is done |
 | `crew_note_write`, `crew_note_read` | both | Notes shared by the whole crew; their index is in every agent's system prompt |
@@ -50,7 +50,9 @@ A subagent waiting for a confirmation also rings the bell, which tmux flags in i
 | `$XDG_RUNTIME_DIR/pi/crew/<id>.sock` | Each running agent's socket, one JSON message per line |
 | `$XDG_RUNTIME_DIR/pi/crew/<id>.json` | A running subagent's status |
 | `$XDG_STATE_HOME/pi/crew/<id>.json` | Subagent membership, kept until `crew_stop` with `forget` |
-| `<repo>.workspaces/.crew/notes/*.md` | Shared notes |
+| `<repo>.workspaces/.crew/notes/*.md` | Shared notes, each recording its last author |
+
+`crew_stop` with `forget` removes everything a subagent left: its workspace, membership, pi sessions, and the notes it last wrote.
 
 Ids are `<repo>` for the captain and `<repo>.<name>` for subagents.
 Without `$XDG_RUNTIME_DIR`, sockets go to `$TMPDIR/pi-<uid>/crew`.

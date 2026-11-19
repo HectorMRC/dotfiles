@@ -1,11 +1,13 @@
-import { readFile } from "node:fs/promises";
+import { readFile, rm, rmdir } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { StringEnum } from "@earendil-works/pi-ai";
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { type ExtensionAPI, getAgentDir } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 import { jjOutput, jjWithLog } from "../lib/jj/run.ts";
 import { addWorkspace, forgetWorkspace, refreshWorkspace } from "../lib/jj/workspace.ts";
 import { fail, run } from "../lib/run-command.ts";
 import { READ_ONLY, text } from "../lib/tool-result.ts";
+import { removeNotes } from "./notes.ts";
 import { agentId, socketPath } from "./paths.ts";
 import {
 	type Agent,
@@ -116,6 +118,19 @@ async function transcriptTail(sessionFile: string, count: number): Promise<strin
 
 async function changes(agent: Agent, cwd: string): Promise<string> {
 	return jjOutput(["diff", "--stat", "-r", `${agent.name}@`], cwd).catch(() => "?");
+}
+
+// Pi's default per-directory session folder.
+function sessionsDir(workspace: string): string {
+	return join(getAgentDir(), "sessions", `--${workspace.slice(1).replace(/[/\\:]/g, "-")}--`);
+}
+
+async function removeSessions(agent: Agent): Promise<void> {
+	await rm(sessionsDir(agent.workspace), { recursive: true, force: true });
+	if (!agent.sessionFile) return;
+	await rm(agent.sessionFile, { force: true });
+	// Only when empty: a custom session folder may be shared.
+	await rmdir(dirname(agent.sessionFile)).catch(() => undefined);
 }
 
 export default function (pi: ExtensionAPI, crew: Crew, promptGuidelines: string[]) {
@@ -234,7 +249,7 @@ export default function (pi: ExtensionAPI, crew: Crew, promptGuidelines: string[
 		name: "crew_stop",
 		label: "Crew stop",
 		description:
-			"Stop a subagent. With `forget`, also forget its workspace and delete its directory; that refuses changes no bookmark points to unless `force`.",
+			"Stop a subagent. With `forget`, also forget its workspace and delete its directory, sessions and notes; that refuses changes no bookmark points to unless `force`.",
 		promptGuidelines,
 		parameters: Type.Object({
 			name: Type.String(),
@@ -252,8 +267,12 @@ export default function (pi: ExtensionAPI, crew: Crew, promptGuidelines: string[
 			}
 			if (!p.forget) return text(`Stopped "${p.name}". Reopen it with \`/crew attach\`.`);
 			const { path, deleted } = await forgetWorkspace(ctx.cwd, p.name, p.force, signal);
+			await removeSessions(agent);
+			const notes = await removeNotes(agent.repo, agent.name);
 			await removeMember(agent.id);
-			return text(`Stopped "${p.name}" and forgot its workspace${deleted ? `, deleting ${path}` : ""}.`);
+			return text(
+				`Stopped "${p.name}" and forgot its workspace${deleted ? `, deleting ${path}` : ""}, its sessions and ${notes} note(s).`,
+			);
 		},
 	});
 }
