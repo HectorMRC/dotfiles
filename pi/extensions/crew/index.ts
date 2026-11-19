@@ -171,9 +171,11 @@ export default function (pi: ExtensionAPI) {
 	pi.on("tool_execution_end", () => update("working", { prompt: live?.prompt }));
 
 	pi.on("ui_prompt_start", (event) => {
-		update("waiting", { prompt: live?.prompt, waitingFor: event.title });
+		// Titles may carry theme colours.
+		const title = event.title?.replace(/\x1b\[[0-9;]*m/g, "");
+		update("waiting", { prompt: live?.prompt, waitingFor: title });
 		if (crew.role !== "subagent") return;
-		tellCaptain({ type: "waiting", from: crew.name, title: event.title });
+		tellCaptain({ type: "waiting", from: crew.name, title });
 		// tmux flags the window in its status bar.
 		process.stdout.write("\x07");
 	});
