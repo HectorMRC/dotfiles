@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { chmod, mkdir } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
@@ -38,7 +39,9 @@ export function memberFile(id: string): string {
 	return join(stateDir(), `${id}.json`);
 }
 
-// One crew per repository: the captain is `<repo>`, subagents are `<repo>.<name>`.
+// One crew per repository: the captain is `<repo>-<hash>`, subagents are `<repo>-<hash>.<name>`.
+// The hash of the full path keeps same-named repositories apart.
 export function agentId(main: string, name?: string): string {
-	return name ? `${basename(main)}.${name}` : basename(main);
+	const crew = `${basename(main)}-${createHash("sha256").update(main).digest("hex").slice(0, 8)}`;
+	return name ? `${crew}.${name}` : crew;
 }
