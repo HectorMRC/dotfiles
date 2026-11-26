@@ -75,6 +75,7 @@ assert unknownTags == [ ] || throw "mkHost: unknown tags ${toString unknownTags}
     whenTags
       [ "home" "server" ]
       [
+        (nixos + "/containers/cloudflared.nix")
         (nixos + "/immich.nix")
       ];
 

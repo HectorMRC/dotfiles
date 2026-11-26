@@ -11,4 +11,8 @@ in
     hector
     zimablade
   ];
+  "zimablade-cloudflare-tunnel-token.age".publicKeys = [
+    hector
+    zimablade
+  ];
 }
