@@ -7,7 +7,7 @@ in
     ./hardware.nix
     (root + /profiles/base.nix)
     (root + /profiles/laptop.nix)
-    (root + /nixos/netbird.nix)
+    (root + /nixos/networking/netbird.nix)
   ];
 
   system.stateVersion = "25.11";

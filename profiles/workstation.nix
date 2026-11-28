@@ -5,12 +5,12 @@ let
 in
 {
   imports = [
-    (nixos + "/bluetooth.nix")
     (nixos + "/desktop")
-    (nixos + "/fwupd.nix")
-    (nixos + "/pam.nix")
-    (nixos + "/pipewire.nix")
-    (nixos + "/removable-media.nix")
+    (nixos + "/hardware/bluetooth.nix")
+    (nixos + "/hardware/fwupd.nix")
+    (nixos + "/security/pam.nix")
+    (nixos + "/services/pipewire.nix")
+    (nixos + "/services/removable-media.nix")
   ];
 
   desktop.wallpaper = lib.mkDefault (root + /assets/wallpapers/ancient-greece.jpeg);

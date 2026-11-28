@@ -10,17 +10,18 @@ let
 in
 {
   imports = [
-    (nixos + "/boot.nix")
-    (nixos + "/gnome-keyring.nix")
-    (nixos + "/locale.nix")
-    (nixos + "/network.nix")
-    (nixos + "/nix.nix")
-    (nixos + "/openssh.nix")
-    (nixos + "/packages.nix")
-    (nixos + "/polkit.nix")
+    (nixos + "/networking/networkmanager.nix")
+    (nixos + "/networking/openssh.nix")
     (nixos + "/profile.nix")
+    (nixos + "/security/gnome-keyring.nix")
+    (nixos + "/security/polkit.nix")
+    (nixos + "/system/boot.nix")
+    (nixos + "/system/locale.nix")
+    (nixos + "/system/nix.nix")
+    (nixos + "/system/packages.nix")
+    (nixos + "/system/unfree.nix")
     (nixos + "/user.nix")
-    (nixos + "/virtualisation.nix")
+    (nixos + "/virtualisation/podman.nix")
   ];
 
   profile.shell = "zsh";

@@ -20,7 +20,7 @@ let
   };
 in
 {
-  imports = [ ./ntfy.nix ];
+  imports = [ ../services/ntfy.nix ];
 
   environment.systemPackages = [ pkgs.hdparm ];
 
