@@ -12,9 +12,9 @@ in
   system.stateVersion = "25.11";
 
   home-manager.sharedModules = [
-    (home + "/apps/latex.nix")
-    (home + "/apps/office.nix")
-    (home + "/apps/proton-drive.nix")
+    (home + "/packages/latex.nix")
+    (home + "/packages/office.nix")
+    (home + "/packages/proton-drive.nix")
     {
       home.stateVersion = "25.11";
 

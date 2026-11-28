@@ -12,9 +12,9 @@ in
   system.stateVersion = "25.11";
 
   home-manager.sharedModules = [
-    (home + "/ai/pi/linear.nix")
-    (home + "/ai/pi/sentry.nix")
-    (home + "/vcs/gh.nix")
+    (home + "/programs/gh.nix")
+    (home + "/programs/pi/linear.nix")
+    (home + "/programs/pi/sentry.nix")
     (
       { pkgs, ... }:
       {

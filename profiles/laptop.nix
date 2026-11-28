@@ -5,5 +5,5 @@
     (root + /nixos/services/logind.nix)
   ];
 
-  home-manager.sharedModules = [ (root + /home-manager/desktop/battery.nix) ];
+  home-manager.sharedModules = [ (root + /home-manager/systemd/battery.nix) ];
 }
