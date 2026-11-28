@@ -29,15 +29,20 @@ in
   home-manager.users.${config.profile.username} = { };
 
   home-manager.sharedModules = [
-    home
-    (home + "/activation.nix")
-    (home + "/direnv.nix")
-    (home + "/neovim.nix")
-    (home + "/palette.nix")
-    (home + "/ssh.nix")
-    (home + "/tmux.nix")
-    (home + "/vcs.nix")
-    (home + "/zsh.nix")
+    (home + "/editors/neovim.nix")
+    (home + "/home.nix")
+    (home + "/services/podman.nix")
+    (home + "/shell/aliases.nix")
+    (home + "/shell/direnv.nix")
+    (home + "/shell/starship.nix")
+    (home + "/shell/tmux.nix")
+    (home + "/shell/zsh.nix")
+    (home + "/ssh/keygen.nix")
+    (home + "/ssh/ssh.nix")
+    (home + "/theme/palette.nix")
+    (home + "/vcs/git.nix")
+    (home + "/vcs/jj.nix")
+    (home + "/vcs/options.nix")
     {
       palette.name = "gruvbox";
 

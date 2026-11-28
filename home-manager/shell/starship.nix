@@ -1,85 +1,15 @@
-{
-  config,
-  osConfig,
-  lib,
-  ...
-}:
+{ config, ... }:
 let
-  withNiri = osConfig.programs.niri.enable;
-
-  accent = config.palette.colors.accent;
-  success = config.palette.colors.success;
-  info = config.palette.colors.info;
-  warning = config.palette.colors.warning;
-  error = config.palette.colors.error;
-  background = config.palette.colors.background;
-  surface = config.palette.colors.surface;
-  foreground = config.palette.colors.foreground;
+  inherit (config.palette.colors)
+    info
+    warning
+    error
+    background
+    surface
+    foreground
+    ;
 in
 {
-  programs.zsh = {
-    enable = true;
-    enableCompletion = true;
-    autosuggestion.enable = true;
-
-    syntaxHighlighting = {
-      enable = true;
-      styles = {
-        alias = "fg=${success}";
-        builtin = "fg=${success}";
-        function = "fg=${success}";
-        command = "fg=${success}";
-        hashed-command = "fg=${success}";
-        arg0 = "fg=${success}";
-        precommand = "fg=${accent}";
-        globbing = "fg=${info},bold";
-        reserved-word = "fg=${warning}";
-        redirection = "fg=${warning}";
-        unknown-token = "fg=${error}";
-        path = "fg=${info},underline";
-        comment = "fg=${surface}";
-        default = "fg=${foreground}";
-      };
-    };
-
-    shellAliases = {
-      gc = "sudo nix-collect-garbage -d";
-      cheatsheet = ''
-        echo "Bluetooth"
-        echo "  systemctl [status|start|stop] bluetooth"
-        echo "  bluetoothctl"
-        echo "Network"
-        echo "  nmcli connection show"
-        echo "  nmcli device wifi connect \"<wifi name>\" [password \"<password>\"]"
-        echo "Firmware"
-        echo "  fwupdmgr update"
-      '';
-    };
-
-    history.size = 10000;
-    history.ignoreAllDups = true;
-    history.path = "$HOME/.zsh_history";
-
-    initContent = lib.mkMerge [
-      ''
-        autoload -U colors && colors
-        PROMPT='╭─ %F{${success}}%n@%m%f %F{${info}}%~%f
-        ╰─ '
-      ''
-      (lib.mkIf withNiri ''
-        if [[ 
-          "$(tty)" == "/dev/tty1" 
-          && "$XDG_SESSION_TYPE" == "tty" 
-          && -z "$XDG_CURRENT_DESKTOP" 
-          && -z "$WAYLAND_DISPLAY" 
-        ]]; then
-          exec niri-session
-        fi;
-      '')
-    ];
-
-  };
-
   programs.starship = {
     enable = true;
     enableZshIntegration = true;

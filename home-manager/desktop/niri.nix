@@ -394,5 +394,16 @@ in
       source = configFile;
       force = true;
     };
+
+    programs.zsh.initContent = ''
+      if [[ 
+        "$(tty)" == "/dev/tty1" 
+        && "$XDG_SESSION_TYPE" == "tty" 
+        && -z "$XDG_CURRENT_DESKTOP" 
+        && -z "$WAYLAND_DISPLAY" 
+      ]]; then
+        exec niri-session
+      fi;
+    '';
   };
 }

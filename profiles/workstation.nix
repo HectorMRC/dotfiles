@@ -16,21 +16,25 @@ in
   desktop.wallpaper = lib.mkDefault (root + /assets/wallpapers/ancient-greece.jpeg);
 
   home-manager.sharedModules = [
-    (home + "/opencode.nix")
-    (home + "/pi")
-    (home + "/desktop")
-    (home + "/desktop/alacritty.nix")
-    (home + "/desktop/brave.nix")
-    (home + "/desktop/dolphin.nix")
-    (home + "/desktop/firefox.nix")
+    (home + "/ai/opencode.nix")
+    (home + "/ai/pi")
+    (home + "/apps/alacritty.nix")
+    (home + "/apps/brave.nix")
+    (home + "/apps/dolphin.nix")
+    (home + "/apps/firefox.nix")
+    (home + "/apps/messaging.nix")
+    (home + "/desktop/dconf.nix")
     (home + "/desktop/firmware-updates.nix")
     (home + "/desktop/hypridle.nix")
     (home + "/desktop/hyprlock.nix")
     (home + "/desktop/niri.nix")
     (home + "/desktop/notify.nix")
+    (home + "/desktop/portals.nix")
     (home + "/desktop/rofi.nix")
     (home + "/desktop/swayosd.nix")
-    (home + "/desktop/vscodium.nix")
     (home + "/desktop/waybar.nix")
+    (home + "/editors/vscodium.nix")
+    (home + "/theme/gtk.nix")
+    (home + "/theme/qt.nix")
   ];
 }
