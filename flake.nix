@@ -43,7 +43,9 @@
         overlays = [ ];
       };
 
-      mkHost = import ./nix/mkHost.nix;
+      root = ./.;
+
+      mkHost = import ./nix/mkHost.nix { inherit root; };
       mkHosts = builtins.mapAttrs (hostname: device: mkHost (device // { inherit hostname; }));
 
       username = "hector";
@@ -105,7 +107,10 @@
 
       colmenaHive = colmena.lib.makeHive (
         {
-          meta.nixpkgs = pkgs;
+          meta = {
+            nixpkgs = pkgs;
+            specialArgs = { inherit root; };
+          };
 
           defaults = {
             imports = [
@@ -118,6 +123,7 @@
               useGlobalPkgs = true;
               useUserPackages = true;
               sharedModules = [ ];
+              extraSpecialArgs = { inherit root; };
             };
           };
         }
@@ -125,8 +131,7 @@
       );
 
       checks = import ./nix/checks.nix {
-        inherit pkgs;
-        root = ./.;
+        inherit pkgs root;
       };
 
       checkArgs = map (name: pkgs.lib.escapeShellArg ".#checks.${system}.${name}") (

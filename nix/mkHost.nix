@@ -1,5 +1,6 @@
 # Builds a Colmena node from a per-device description.
 
+{ root }:
 {
   hostname,
   username,
@@ -9,14 +10,14 @@
   knownHosts,
   vcsUser,
   desktop ? {
-    wallpaper = ../assets/wallpapers/ancient-greece.jpeg;
+    wallpaper = root + /assets/wallpapers/ancient-greece.jpeg;
   },
   ...
 }:
 let
-  nixos = ../nixos;
-  home = ../home-manager;
-  hardware = ../hardware-configuration;
+  nixos = root + /nixos;
+  home = root + /home-manager;
+  hardware = root + /hardware-configuration;
 
   knownTags = [
     "home"
@@ -27,7 +28,7 @@ let
 
   unknownTags = builtins.filter (t: !builtins.elem t knownTags) tags;
 
-  whenTags = import ./whenAll.nix tags;
+  whenTags = import (root + /nix/whenAll.nix) tags;
 in
 assert unknownTags == [ ] || throw "mkHost: unknown tags ${toString unknownTags}";
 {

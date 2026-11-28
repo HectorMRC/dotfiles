@@ -1,10 +1,11 @@
 {
   pkgs,
   osConfig,
+  root,
   ...
 }:
 let
-  whenTags = import ../../nix/whenAll.nix osConfig.deployment.tags;
+  whenTags = import (root + /nix/whenAll.nix) osConfig.deployment.tags;
 in
 {
   programs.vscodium.enable = true;

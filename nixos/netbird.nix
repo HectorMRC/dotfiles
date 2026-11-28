@@ -1,6 +1,7 @@
-{ config, ... }:
+{ config, root, ... }:
 {
-  age.secrets.netbird-setup-key.file = ../secrets/${config.networking.hostName}-netbird-setup-key.age;
+  age.secrets.netbird-setup-key.file =
+    root + "/secrets/${config.networking.hostName}-netbird-setup-key.age";
 
   services.netbird.clients.wt0 = {
     login = {

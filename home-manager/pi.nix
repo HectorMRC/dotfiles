@@ -1,10 +1,15 @@
-{ config, osConfig, ... }:
+{
+  config,
+  osConfig,
+  root,
+  ...
+}:
 let
   cfg = config.programs.pi-coding-agent;
-  whenTags = import ../nix/whenAll.nix osConfig.deployment.tags;
+  whenTags = import (root + /nix/whenAll.nix) osConfig.deployment.tags;
 
   # One topic per file; tool-specific rules live in each extension's promptGuidelines.
-  contextDir = ../pi/context;
+  contextDir = root + /pi/context;
   context = builtins.concatStringsSep "\n" (
     map builtins.readFile [
       (contextDir + "/tool-usage.md")
@@ -13,7 +18,7 @@ let
     ]
   );
 
-  skills = ../pi/skills;
+  skills = root + /pi/skills;
   enabledSkills = [
     (skills + "/backend-architecture")
     (skills + "/code-review")
@@ -177,7 +182,7 @@ in
 
   home.file = {
     "${cfg.configDir}/extensions" = {
-      source = ../pi/extensions;
+      source = root + /pi/extensions;
       recursive = true;
     };
     "${cfg.configDir}/themes/${theme.name}.json".text = builtins.toJSON theme;
