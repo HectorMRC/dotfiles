@@ -12,6 +12,8 @@
       config.age.secrets.cloudflare-tunnel-token.path
     ];
 
+    extraOptions = [ "--network=host" ];
+
     cmd = [
       "tunnel"
       "--no-autoupdate"
