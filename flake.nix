@@ -58,7 +58,6 @@
         profile = {
           inherit hostname;
           inherit (host) username ip;
-          lanInterface = host.lanInterface or null;
         };
       };
 

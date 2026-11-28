@@ -11,7 +11,6 @@
   zimablade = {
     username = "hector";
     ip = "192.168.0.52";
-    lanInterface = "enp2s0";
   };
   thinkpad = {
     username = "hector";

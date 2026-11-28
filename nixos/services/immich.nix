@@ -1,24 +1,12 @@
-{ config, lib, ... }:
+{ config, ... }:
 let
   cfg = config.services.immich;
-  inherit (config.profile) lanInterface;
 in
 {
-  assertions = [
-    {
-      assertion = lanInterface != null;
-      message = "immich: the device must set lanInterface";
-    }
-  ];
-
   services.immich = {
     enable = true;
-    host = config.profile.ip;
+    host = "127.0.0.1";
     mediaLocation = "/srv/storage/immich";
-  };
-
-  networking.firewall.interfaces = lib.mkIf (lanInterface != null) {
-    ${lanInterface}.allowedTCPPorts = [ cfg.port ];
   };
 
   systemd.tmpfiles.rules = [
@@ -26,8 +14,6 @@ in
   ];
 
   systemd.services.immich-server = {
-    after = [ "network-online.target" ];
-    wants = [ "network-online.target" ];
     unitConfig.RequiresMountsFor = [ cfg.mediaLocation ];
   };
 }
