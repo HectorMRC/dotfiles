@@ -1,7 +1,7 @@
 { root, ... }:
 {
   imports = [
-    (root + /nixos/hardware/hdd-power.nix)
     (root + /nixos/services/comin.nix)
+    (root + /nixos/services/hdd-power.nix)
   ];
 }

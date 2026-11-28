@@ -23,5 +23,10 @@
       default = null;
       description = "Network interface connected to the home LAN.";
     };
+    wallpaper = mkOption {
+      type = types.nullOr types.path;
+      default = null;
+      description = "Path to the desktop background image.";
+    };
   };
 }

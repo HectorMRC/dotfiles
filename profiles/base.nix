@@ -10,16 +10,16 @@ let
 in
 {
   imports = [
-    (nixos + "/networking/networkmanager.nix")
-    (nixos + "/networking/openssh.nix")
+    (nixos + "/boot.nix")
+    (nixos + "/i18n.nix")
+    (nixos + "/networking.nix")
+    (nixos + "/nix.nix")
+    (nixos + "/packages.nix")
     (nixos + "/profile.nix")
-    (nixos + "/security/gnome-keyring.nix")
     (nixos + "/security/polkit.nix")
-    (nixos + "/system/boot.nix")
-    (nixos + "/system/locale.nix")
-    (nixos + "/system/nix.nix")
-    (nixos + "/system/packages.nix")
-    (nixos + "/system/unfree.nix")
+    (nixos + "/services/gnome-keyring.nix")
+    (nixos + "/services/openssh.nix")
+    (nixos + "/unfree.nix")
     (nixos + "/user.nix")
     (nixos + "/virtualisation/podman.nix")
   ];

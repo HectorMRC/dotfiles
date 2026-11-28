@@ -5,16 +5,19 @@ let
 in
 {
   imports = [
-    (nixos + "/desktop")
-    (nixos + "/desktop/sessions/niri.nix")
-    (nixos + "/hardware/bluetooth.nix")
-    (nixos + "/hardware/fwupd.nix")
+    (nixos + "/bluetooth.nix")
+    (nixos + "/fonts.nix")
+    (nixos + "/programs/dconf.nix")
+    (nixos + "/programs/niri.nix")
     (nixos + "/security/pam.nix")
+    (nixos + "/services/fwupd.nix")
     (nixos + "/services/pipewire.nix")
     (nixos + "/services/removable-media.nix")
+    (nixos + "/services/swayosd.nix")
+    (nixos + "/wayland.nix")
   ];
 
-  desktop.wallpaper = lib.mkDefault (root + /assets/wallpapers/ancient-greece.jpeg);
+  profile.wallpaper = lib.mkDefault (root + /assets/wallpapers/ancient-greece.jpeg);
 
   home-manager.sharedModules = [
     (home + "/ai/opencode.nix")
