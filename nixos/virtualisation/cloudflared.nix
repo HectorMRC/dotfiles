@@ -14,7 +14,7 @@ in
   options.cloudflared.upstreamPorts = lib.mkOption {
     type = with lib.types; listOf port;
     default = [ ];
-    description = "Host loopback TCP ports the tunnel may reach.";
+    description = "Host TCP ports the tunnel may reach on 127.0.0.1.";
   };
 
   config = {
@@ -73,11 +73,13 @@ in
         family = "inet";
         content = ''
           chain output {
+            # Check outgoing packets, allowing anything not matched below.
             type filter hook output priority filter; policy accept;
             ${lib.optionalString (cfg.upstreamPorts != [ ]) ''
+              # Let cloudflared reach the upstream ports on IPv4 loopback.
               meta skuid ${toString uid} ip daddr 127.0.0.1 tcp dport { ${ports} } accept
-              meta skuid ${toString uid} ip6 daddr ::1 tcp dport { ${ports} } accept
             ''}
+            # Block cloudflared from any other address of this host.
             meta skuid ${toString uid} fib daddr type local drop
           }
         '';
