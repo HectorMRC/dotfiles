@@ -9,8 +9,12 @@
     (root + /nixos/containers/cloudflared.nix)
   ];
 
+  system.stateVersion = "25.11";
+
   home-manager.sharedModules = [
     {
+      home.stateVersion = "25.11";
+
       version-control-system.user = {
         name = "HectorMRC";
         email = "thehector1593@gmail.com";

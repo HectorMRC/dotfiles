@@ -10,11 +10,15 @@ in
     (root + /nixos/netbird.nix)
   ];
 
+  system.stateVersion = "25.11";
+
   home-manager.sharedModules = [
     (home + "/latex.nix")
     (home + "/proton-drive.nix")
     (home + "/desktop/office.nix")
     {
+      home.stateVersion = "25.11";
+
       version-control-system.user = {
         name = "HectorMRC";
         email = "thehector1593@gmail.com";

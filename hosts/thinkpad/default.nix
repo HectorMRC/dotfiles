@@ -9,6 +9,8 @@ in
     (root + /profiles/laptop.nix)
   ];
 
+  system.stateVersion = "25.11";
+
   home-manager.sharedModules = [
     (home + "/gh.nix")
     (home + "/pi/linear.nix")
@@ -16,6 +18,8 @@ in
     (
       { pkgs, ... }:
       {
+        home.stateVersion = "25.11";
+
         home.packages = with pkgs; [
           postman
           slack

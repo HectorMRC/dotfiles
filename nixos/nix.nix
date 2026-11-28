@@ -15,7 +15,4 @@
       "flakes"
     ];
   };
-
-  # Release of the first install. Do not bump on upgrades.
-  system.stateVersion = "25.11";
 }
