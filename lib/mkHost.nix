@@ -43,6 +43,7 @@ assert unknownTags == [ ] || throw "mkHost: unknown tags ${toString unknownTags}
     (nixos + "/boot.nix")
     (nixos + "/gnome-keyring.nix")
     (nixos + "/locale.nix")
+    (nixos + "/netbird.nix")
     (nixos + "/network.nix")
     (nixos + "/nix.nix")
     (nixos + "/openssh.nix")
@@ -69,7 +70,6 @@ assert unknownTags == [ ] || throw "mkHost: unknown tags ${toString unknownTags}
       [
         (nixos + "/comin.nix")
         (nixos + "/hdd-power.nix")
-        (nixos + "/netbird.nix")
       ]
   ++
     whenTags
