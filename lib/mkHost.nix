@@ -92,8 +92,8 @@ assert unknownTags == [ ] || throw "mkHost: unknown tags ${toString unknownTags}
   home-manager.users.${username} = {
     imports = [
       home
+      (home + "/activation.nix")
       (home + "/direnv.nix")
-      (home + "/keygen.nix")
       (home + "/neovim.nix")
       (home + "/palette.nix")
       (home + "/ssh.nix")
