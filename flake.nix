@@ -45,63 +45,20 @@
 
       root = ./.;
 
-      mkHost = import ./nix/mkHost.nix { inherit root; };
-      mkHosts = builtins.mapAttrs (hostname: device: mkHost (device // { inherit hostname; }));
+      hosts = import ./hosts;
 
-      username = "hector";
+      mkNode = hostname: host: {
+        imports = [ ./hosts/${hostname} ];
 
-      vcsUsers = {
-        personal = {
-          name = "HectorMRC";
-          email = "thehector1593@gmail.com";
+        deployment = {
+          targetHost = hostname;
+          allowLocalDeployment = true;
         };
-        work = {
-          name = "HectorMRC";
-          email = "hector.morales@veecle.io";
-        };
-      };
 
-      devices = {
-        dell-inspiron = {
-          inherit username;
-          ip = "192.168.0.44";
-          knownHosts = devices;
-          vcsUser = vcsUsers.personal;
-          tags = [
-            "home"
-            "laptop"
-          ];
-        };
-        dell-xps = {
-          inherit username;
-          ip = "192.168.0.22";
-          knownHosts = devices;
-          vcsUser = vcsUsers.personal;
-          tags = [
-            "home"
-            "laptop"
-          ];
-        };
-        zimablade = {
-          inherit username;
-          ip = "192.168.0.52";
-          lanInterface = "enp2s0";
-          knownHosts = devices;
-          vcsUser = vcsUsers.personal;
-          tags = [
-            "home"
-            "server"
-          ];
-        };
-        thinkpad = {
-          inherit username;
-          ip = "192.168.0.82";
-          knownHosts = devices;
-          vcsUser = vcsUsers.work;
-          tags = [
-            "work"
-            "laptop"
-          ];
+        profile = {
+          inherit hostname;
+          inherit (host) username ip;
+          lanInterface = host.lanInterface or null;
         };
       };
 
@@ -109,7 +66,7 @@
         {
           meta = {
             nixpkgs = pkgs;
-            specialArgs = { inherit root; };
+            specialArgs = { inherit root hosts; };
           };
 
           defaults = {
@@ -127,7 +84,7 @@
             };
           };
         }
-        // mkHosts devices
+        // builtins.mapAttrs mkNode hosts
       );
 
       checks = import ./nix/checks.nix {

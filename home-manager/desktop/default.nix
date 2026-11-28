@@ -1,36 +1,11 @@
-{
-  pkgs,
-  osConfig,
-  root,
-  ...
-}:
-let
-  whenTags = import (root + /nix/whenAll.nix) osConfig.deployment.tags;
-in
+{ pkgs, ... }:
 {
   programs.vscodium.enable = true;
 
-  home.packages =
-    with pkgs;
-    [
-      signal-desktop
-      spotify
-    ]
-    ++
-      whenTags
-        [ "home" ]
-        [
-          inkscape
-          libreoffice
-          obsidian
-        ]
-    ++
-      whenTags
-        [ "work" ]
-        [
-          postman
-          slack
-        ];
+  home.packages = with pkgs; [
+    signal-desktop
+    spotify
+  ];
 
   dconf.settings = {
     "org/gnome/desktop/peripherals/touchpad" = {

@@ -1,12 +1,11 @@
 {
   config,
-  osConfig,
+  lib,
   root,
   ...
 }:
 let
   cfg = config.programs.pi-coding-agent;
-  whenTags = import (root + /nix/whenAll.nix) osConfig.deployment.tags;
 
   # One topic per file; tool-specific rules live in each extension's promptGuidelines.
   contextDir = root + /pi/context;
@@ -19,41 +18,6 @@ let
   );
 
   skills = root + /pi/skills;
-  enabledSkills = [
-    (skills + "/backend-architecture")
-    (skills + "/code-review")
-    (skills + "/nix-flake")
-    (skills + "/pr-description")
-    (skills + "/pr-explain")
-  ]
-  ++
-    whenTags
-      [ "work" ]
-      [
-        (skills + "/plan-linear-issue")
-        (skills + "/plan-to-linear-issues")
-      ];
-
-  mcpServers = {
-    exa = {
-      url = "https://mcp.exa.ai/mcp";
-      description = "Exa web search and code context";
-      exposure = "deferred";
-      toolExposure.web_search_exa = "direct";
-    };
-  }
-  // whenTags [ "work" ] {
-    linear = {
-      url = "https://mcp.linear.app/mcp";
-      description = "Linear issues, projects, teams and workflow statuses";
-      exposure = "deferred";
-    };
-    sentry = {
-      url = "https://mcp.sentry.dev/mcp";
-      description = "Sentry issues, events, traces and releases";
-      exposure = "deferred";
-    };
-  };
 
   colors = config.palette.colors;
 
@@ -162,7 +126,35 @@ let
   };
 in
 {
-  programs.pi-coding-agent = {
+  options.pi = with lib; {
+    skills = mkOption {
+      type = types.listOf types.path;
+      description = "Skill directories to install.";
+    };
+    mcpServers = mkOption {
+      type = types.attrsOf types.attrs;
+      description = "MCP servers, by name.";
+    };
+  };
+
+  config.pi = {
+    skills = [
+      (skills + "/backend-architecture")
+      (skills + "/code-review")
+      (skills + "/nix-flake")
+      (skills + "/pr-description")
+      (skills + "/pr-explain")
+    ];
+
+    mcpServers.exa = {
+      url = "https://mcp.exa.ai/mcp";
+      description = "Exa web search and code context";
+      exposure = "deferred";
+      toolExposure.web_search_exa = "direct";
+    };
+  };
+
+  config.programs.pi-coding-agent = {
     enable = true;
     inherit context;
 
@@ -180,13 +172,13 @@ in
     };
   };
 
-  home.file = {
+  config.home.file = {
     "${cfg.configDir}/extensions" = {
       source = root + /pi/extensions;
       recursive = true;
     };
     "${cfg.configDir}/themes/${theme.name}.json".text = builtins.toJSON theme;
-    "${cfg.configDir}/mcp.json".text = builtins.toJSON { inherit mcpServers; };
+    "${cfg.configDir}/mcp.json".text = builtins.toJSON { inherit (config.pi) mcpServers; };
   }
   // builtins.listToAttrs (
     map (skill: {
@@ -195,6 +187,6 @@ in
         source = skill;
         recursive = true;
       };
-    }) enabledSkills
+    }) config.pi.skills
   );
 }
