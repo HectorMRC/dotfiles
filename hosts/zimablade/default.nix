@@ -1,4 +1,4 @@
-{ root, ... }:
+{ config, root, ... }:
 {
   imports = [
     ./hardware.nix
@@ -10,6 +10,8 @@
   ];
 
   system.stateVersion = "25.11";
+
+  cloudflared.upstreamPorts = [ config.services.immich.port ];
 
   home-manager.sharedModules = [
     {
