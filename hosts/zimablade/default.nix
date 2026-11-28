@@ -4,7 +4,7 @@
     ./hardware.nix
     (root + /profiles/base.nix)
     (root + /profiles/server.nix)
-    (root + /nixos/networking/netbird.nix)
+    # (root + /nixos/networking/netbird.nix)
     (root + /nixos/services/immich.nix)
     (root + /nixos/virtualisation/containers/cloudflared.nix)
   ];
