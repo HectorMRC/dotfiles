@@ -18,6 +18,7 @@ in
     (nixos + "/openssh.nix")
     (nixos + "/packages.nix")
     (nixos + "/polkit.nix")
+    (nixos + "/profile.nix")
     (nixos + "/user.nix")
     (nixos + "/virtualisation.nix")
   ];
