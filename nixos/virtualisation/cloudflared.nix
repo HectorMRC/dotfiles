@@ -68,20 +68,20 @@ in
     networking.nftables = {
       enable = true;
 
-      # pasta still lets the container reach host addresses it does not copy, such as the netbird one.
-      tables.cloudflared-egress = {
-        family = "inet";
-        content = ''
-          chain output {
-            type filter hook output priority filter; policy accept;
-            ${lib.optionalString (cfg.upstreamPorts != [ ]) ''
-              meta skuid ${toString uid} ip daddr 127.0.0.1 tcp dport { ${ports} } accept
-              meta skuid ${toString uid} ip6 daddr ::1 tcp dport { ${ports} } accept
-            ''}
-            meta skuid ${toString uid} fib daddr type local drop
-          }
-        '';
-      };
+      # # pasta still lets the container reach host addresses it does not copy, such as the netbird one.
+      # tables.cloudflared-egress = {
+      #   family = "inet";
+      #   content = ''
+      #     chain output {
+      #       type filter hook output priority filter; policy accept;
+      #       ${lib.optionalString (cfg.upstreamPorts != [ ]) ''
+      #         meta skuid ${toString uid} ip daddr 127.0.0.1 tcp dport { ${ports} } accept
+      #         meta skuid ${toString uid} ip6 daddr ::1 tcp dport { ${ports} } accept
+      #       ''}
+      #       meta skuid ${toString uid} fib daddr type local drop
+      #     }
+      #   '';
+      # };
     };
   };
 }
