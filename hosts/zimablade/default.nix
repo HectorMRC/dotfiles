@@ -5,6 +5,7 @@
     (root + /profiles/base.nix)
     (root + /profiles/server.nix)
     (root + /nixos/immich.nix)
+    (root + /nixos/netbird.nix)
     (root + /nixos/containers/cloudflared.nix)
   ];
 

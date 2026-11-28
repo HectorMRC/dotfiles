@@ -7,6 +7,7 @@ in
     ./hardware.nix
     (root + /profiles/base.nix)
     (root + /profiles/laptop.nix)
+    (root + /nixos/netbird.nix)
   ];
 
   home-manager.sharedModules = [

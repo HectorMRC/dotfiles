@@ -13,7 +13,6 @@ in
     (nixos + "/boot.nix")
     (nixos + "/gnome-keyring.nix")
     (nixos + "/locale.nix")
-    (nixos + "/netbird.nix")
     (nixos + "/network.nix")
     (nixos + "/nix.nix")
     (nixos + "/openssh.nix")
