@@ -43,7 +43,7 @@
         overlays = [ ];
       };
 
-      mkHost = import ./lib/mkHost.nix;
+      mkHost = import ./nix/mkHost.nix;
       mkHosts = builtins.mapAttrs (hostname: device: mkHost (device // { inherit hostname; }));
 
       username = "hector";
@@ -124,7 +124,7 @@
         // mkHosts devices
       );
 
-      checks = import ./lib/checks.nix {
+      checks = import ./nix/checks.nix {
         inherit pkgs;
         root = ./.;
       };

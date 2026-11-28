@@ -4,7 +4,7 @@
   ...
 }:
 let
-  whenTags = import ../../lib/whenAll.nix osConfig.deployment.tags;
+  whenTags = import ../../nix/whenAll.nix osConfig.deployment.tags;
 in
 {
   programs.vscodium.enable = true;

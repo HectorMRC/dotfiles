@@ -1,7 +1,7 @@
 { config, osConfig, ... }:
 let
   cfg = config.programs.pi-coding-agent;
-  whenTags = import ../lib/whenAll.nix osConfig.deployment.tags;
+  whenTags = import ../nix/whenAll.nix osConfig.deployment.tags;
 
   # One topic per file; tool-specific rules live in each extension's promptGuidelines.
   contextDir = ../pi/context;
