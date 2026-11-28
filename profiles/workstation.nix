@@ -6,6 +6,7 @@ in
 {
   imports = [
     (nixos + "/desktop")
+    (nixos + "/desktop/sessions/niri.nix")
     (nixos + "/hardware/bluetooth.nix")
     (nixos + "/hardware/fwupd.nix")
     (nixos + "/security/pam.nix")

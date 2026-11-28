@@ -1,4 +1,6 @@
 {
+  services.xserver.enable = false;
+
   # Required by GTK apps.
   programs.dconf.enable = true;
 

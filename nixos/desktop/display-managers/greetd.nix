@@ -4,7 +4,7 @@
   pkgs,
   ...
 }:
-lib.mkIf (config.desktop.displayManager == "greetd") {
+{
   services.greetd = {
     enable = true;
     useTextGreeter = true;
