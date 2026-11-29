@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   root,
   hosts,
   ...
@@ -53,7 +54,7 @@ in
         builtins.mapAttrs (hostname: host: {
           inherit hostname;
           inherit (host) username ip;
-        }) hosts
+        }) (lib.removeAttrs hosts [ config.profile.hostname ])
       );
     }
   ];
