@@ -1,4 +1,4 @@
-{ config, root, ... }:
+{ root, ... }:
 {
   imports = [
     ./hardware.nix
@@ -6,12 +6,13 @@
     (root + /profiles/server.nix)
     (root + /nixos/services/netbird.nix)
     (root + /nixos/services/immich.nix)
+    (root + /nixos/services/caddy.nix)
     (root + /nixos/virtualisation/cloudflared.nix)
   ];
 
   system.stateVersion = "25.11";
 
-  cloudflared.upstreamPorts = [ config.services.immich.port ];
+  cloudflared.upstreamPorts = [ 443 ];
 
   home-manager.sharedModules = [
     {

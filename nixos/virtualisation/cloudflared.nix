@@ -66,8 +66,6 @@ in
     };
 
     networking.nftables = {
-      enable = true;
-
       # pasta still lets the container reach host addresses it does not copy, such as the netbird one.
       tables.cloudflared-egress = {
         family = "inet";
