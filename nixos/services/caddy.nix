@@ -40,16 +40,28 @@ in
 
     globalConfig = ''
       default_bind 127.0.0.1
-      acme_dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+    '';
+
+    # The LAN router intercepts DNS, so Caddy cannot see its own challenge records.
+    extraConfig = ''
+      (cloudflare-tls) {
+        tls {
+          dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+          propagation_timeout -1
+          propagation_delay 30s
+        }
+      }
     '';
 
     virtualHosts = {
       "alvidir.com".extraConfig = ''
+        import cloudflare-tls
         root * ${placeholder}
         file_server
       '';
 
       "immich.alvidir.com".extraConfig = ''
+        import cloudflare-tls
         reverse_proxy 127.0.0.1:${toString config.services.immich.port}
       '';
     };
