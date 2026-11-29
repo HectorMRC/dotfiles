@@ -39,6 +39,7 @@ in
     environmentFile = config.age.secrets.cloudflare-token.path;
 
     globalConfig = ''
+      default_bind 127.0.0.1
       acme_dns cloudflare {env.CLOUDFLARE_API_TOKEN}
     '';
 
@@ -53,9 +54,4 @@ in
       '';
     };
   };
-
-  networking.firewall.extraInputRules = ''
-    ip saddr 192.168.1.0/24 tcp dport { 80, 443 } accept
-    ip saddr 192.168.1.0/24 udp dport 443 accept
-  '';
 }
