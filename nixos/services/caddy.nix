@@ -42,7 +42,7 @@ in
       default_bind 127.0.0.1
     '';
 
-    # The LAN router intercepts DNS, so Caddy cannot see its own challenge records.
+    # The LAN router intercepts DNS, see docs/caddy-dns-challenge.md.
     extraConfig = ''
       (cloudflare-tls) {
         tls {
