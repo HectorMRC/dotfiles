@@ -1,4 +1,16 @@
-{ ... }:
+{ config, ... }:
+let
+  inherit (config.palette.colors)
+    accent
+    surface
+    border
+    foreground
+    foreground-muted
+    sunken
+    warning
+    info
+    ;
+in
 {
   programs.tmux = {
     enable = true;
@@ -13,7 +25,18 @@
       bind '"' split-window -v -c "#{pane_current_path}"
       bind % split-window -h -c "#{pane_current_path}"
 
-      set -g status-style "bg=#90a959,fg=#262626"
+      set -g status 2
+      run 'tmux set -gu status-format; tmux set -g status-format[1] "$(tmux show -gv status-format[0])"; tmux set -g status-format[0] ""'
+      set -g status-style "bg=default"
+      set -g status-left ""
+      set -g status-right ""
+
+      set -g window-status-separator " "
+      set -g window-status-style "none"
+      set -g window-status-current-style "none"
+      set -g window-status-last-style "none"
+      set -g window-status-format "#[bg=default,fg=${border}]#[bg=${border},fg=${foreground}]#I #[bg=${surface},fg=${foreground-muted}] #W#[bg=default,fg=${surface}]#[default]"
+      set -g window-status-current-format "#[bg=default,fg=${accent}]#[bg=${accent},fg=${sunken},bold]#I #[bg=${surface},fg=${foreground},nobold] #W#[bg=default,fg=${surface}]#[default]"
 
       set -g extended-keys on
       set -g extended-keys-format csi-u
