@@ -12,7 +12,7 @@
 
   system.stateVersion = "25.11";
 
-  cloudflared.upstreamPorts = [ 443 ];
+  cloudflared.originPort = 443;
 
   home-manager.sharedModules = [
     {
