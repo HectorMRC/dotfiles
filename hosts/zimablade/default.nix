@@ -2,6 +2,7 @@
 {
   imports = [
     ./hardware.nix
+    ./caddy.nix
     (root + /profiles/base.nix)
     (root + /profiles/server.nix)
     (root + /nixos/services/netbird.nix)
