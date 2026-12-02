@@ -1,6 +1,6 @@
 import { mkdir, rm } from "node:fs/promises";
 import { dirname } from "node:path";
-import { currentWorkspaceRoot, DEFAULT_WORKSPACE, exists, workspacePath } from "./paths.ts";
+import { DEFAULT_WORKSPACE, exists, tryWorkspaceRoot, workspacePath } from "./paths.ts";
 import { jj, jjOutput } from "./run.ts";
 
 export async function addWorkspace(cwd: string, name: string, revision = "trunk()", signal?: AbortSignal) {
@@ -25,7 +25,7 @@ export async function forgetWorkspace(
 ) {
 	if (name === DEFAULT_WORKSPACE) throw new Error(`Refusing to forget the "${DEFAULT_WORKSPACE}" workspace.`);
 	const path = await workspacePath(repository, name, signal);
-	if (path === (await currentWorkspaceRoot(cwd, signal))) {
+	if (path === (await tryWorkspaceRoot(cwd, signal))) {
 		throw new Error(`This session is in "${name}"; switch to another workspace first.`);
 	}
 

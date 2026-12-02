@@ -4,7 +4,7 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 import { READ_ONLY, text } from "../lib/tool-result.ts";
 import { ensureDir, notesDir } from "./paths.ts";
-import { type Crew, joined } from "./state.ts";
+import { type Crew, requireJoined } from "./state.ts";
 
 function fileName(title: string): string {
 	const slug = title
@@ -15,10 +15,10 @@ function fileName(title: string): string {
 	return `${slug}.md`;
 }
 
-const AUTHOR = /^---\nauthor: (.*)\n---\n/;
+const FRONT_MATTER = /^---\nauthor: (.*)\n---\n/;
 
-function parse(content: string): { author?: string; body: string } {
-	const match = content.match(AUTHOR);
+function parseNote(content: string): { author?: string; body: string } {
+	const match = content.match(FRONT_MATTER);
 	return match ? { author: match[1], body: content.slice(match[0].length) } : { body: content };
 }
 
@@ -32,7 +32,7 @@ async function notes(repo: string): Promise<{ file: string; title: string; summa
 	}
 	return Promise.all(
 		files.map(async (file) => {
-			const { author, body } = parse(await readFile(join(dir, file), "utf8"));
+			const { author, body } = parseNote(await readFile(join(dir, file), "utf8"));
 			const lines = body.split("\n");
 			const title = lines[0]?.replace(/^#\s*/, "") || file;
 			const summary = lines.slice(1).find((l) => l.trim() && !l.startsWith("#")) ?? "";
@@ -68,13 +68,13 @@ export function registerNoteTools(pi: ExtensionAPI, crew: Crew, promptGuidelines
 		annotations: READ_ONLY,
 		parameters: Type.Object({ title: Type.Optional(Type.String()) }),
 		async execute(_id, p) {
-			const { repo } = joined(crew);
+			const { repo } = requireJoined(crew);
 			if (!p.title) return text((await noteIndex(repo)) || "No notes yet.");
 			const path = join(notesDir(repo), fileName(p.title));
 			const content = await readFile(path, "utf8").catch(() => {
 				throw new Error(`No note "${p.title}".`);
 			});
-			return text(parse(content).body);
+			return text(parseNote(content).body);
 		},
 	});
 
@@ -89,7 +89,7 @@ export function registerNoteTools(pi: ExtensionAPI, crew: Crew, promptGuidelines
 			content: Type.String({ description: "Markdown; start with a one-line summary" }),
 		}),
 		async execute(_id, p) {
-			const dir = await ensureDir(notesDir(joined(crew).repo));
+			const dir = await ensureDir(notesDir(requireJoined(crew).repo));
 			const path = join(dir, fileName(p.title));
 			await writeFile(path, `---\nauthor: ${crew.name}\n---\n# ${p.title}\n\n${p.content.trim()}\n`);
 			return text(`Saved note "${p.title}".`);

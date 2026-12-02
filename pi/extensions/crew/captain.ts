@@ -14,18 +14,18 @@ import {
 	describeActivity,
 	find,
 	list,
-	readLive,
 	readMember,
+	readStatus,
 	removeMember,
 	writeMember,
 } from "./registry.ts";
-import { isUp, send } from "./socket.ts";
-import { CAPTAIN, type Crew, joined } from "./state.ts";
+import { isRunning, send } from "./socket.ts";
+import { CAPTAIN, type Crew, requireJoined } from "./state.ts";
 
 const START_TIMEOUT_MS = 30_000;
 const STOP_TIMEOUT_MS = 15_000;
 
-async function until(check: () => Promise<boolean>, timeoutMs: number, signal?: AbortSignal): Promise<boolean> {
+async function pollUntil(check: () => Promise<boolean>, timeoutMs: number, signal?: AbortSignal): Promise<boolean> {
 	const deadline = Date.now() + timeoutMs;
 	while (Date.now() < deadline && !signal?.aborted) {
 		if (await check()) return true;
@@ -39,7 +39,7 @@ export function requireTmux(): void {
 }
 
 // Window names can repeat across repositories; ids cannot.
-export async function openWindow(agent: Agent, crewId: string, piArgs: string[], cwd: string): Promise<string> {
+export async function openWindow(agent: Agent, captainId: string, piArgs: string[], cwd: string): Promise<string> {
 	const result = await run(
 		"tmux",
 		[
@@ -57,7 +57,7 @@ export async function openWindow(agent: Agent, crewId: string, piArgs: string[],
 			"-e",
 			`PI_CREW_NAME=${agent.name}`,
 			"-e",
-			`PI_CREW_CAPTAIN=${crewId}`,
+			`PI_CREW_CAPTAIN_ID=${captainId}`,
 			...(agent.readOnly ? ["-e", "PI_CREW_READ_ONLY=1"] : []),
 			"pi",
 			...piArgs,
@@ -68,13 +68,13 @@ export async function openWindow(agent: Agent, crewId: string, piArgs: string[],
 	return result.stdout.trim();
 }
 
-export async function waitUntilUp(id: string, signal?: AbortSignal): Promise<void> {
-	if (!(await until(() => isUp(id), START_TIMEOUT_MS, signal))) {
+export async function waitUntilRunning(id: string, signal?: AbortSignal): Promise<void> {
+	if (!(await pollUntil(() => isRunning(id), START_TIMEOUT_MS, signal))) {
 		throw new Error(`"${id}" did not start within ${START_TIMEOUT_MS / 1000} s; check its tmux window.`);
 	}
 }
 
-interface Entry {
+interface SessionEntry {
 	type: string;
 	message?: {
 		role: string;
@@ -89,7 +89,7 @@ function clip(value: string, max = 400): string {
 	return flat.length > max ? `${flat.slice(0, max)}…` : flat;
 }
 
-function formatEntry({ message }: Entry): string | undefined {
+function formatSessionEntry({ message }: SessionEntry): string | undefined {
 	if (!message || message.role === "system") return undefined;
 	const blocks = typeof message.content === "string" ? [{ type: "text", text: message.content }] : message.content;
 	const parts = blocks.map((b) => {
@@ -108,14 +108,14 @@ async function transcriptTail(sessionFile: string, count: number): Promise<strin
 	const entries = lines
 		.map((l) => {
 			try {
-				return JSON.parse(l) as Entry;
+				return JSON.parse(l) as SessionEntry;
 			} catch {
 				return undefined;
 			}
 		})
-		.filter((e): e is Entry => e?.type === "message");
+		.filter((e): e is SessionEntry => e?.type === "message");
 	return entries
-		.map(formatEntry)
+		.map(formatSessionEntry)
 		.filter((e): e is string => e !== undefined)
 		.slice(-count)
 		.join("\n\n");
@@ -126,18 +126,18 @@ function workOf(name: string): string {
 	return `mutable() & (::${name}@ ~ ::@)`;
 }
 
-async function changes(agent: Agent, cwd: string): Promise<string> {
+async function diffStat(agent: Agent, cwd: string): Promise<string> {
 	return jjOutput(["diff", "--stat", "-r", workOf(agent.name)], cwd).catch(() => "?");
 }
 
-// Pi's default per-directory session folder.
-function sessionsDir(workspace: string): string {
+// Pi's default session directory for `workspace`.
+function sessionDir(workspace: string): string {
 	return join(getAgentDir(), "sessions", `--${workspace.slice(1).replace(/[/\\:]/g, "-")}--`);
 }
 
 // Only the subagent's own sessions: the user may have started others in its workspace.
 async function removeSessions(agent: Agent): Promise<void> {
-	const dir = sessionsDir(agent.workspace);
+	const dir = sessionDir(agent.workspace);
 	const own = (await readdir(dir).catch(() => [])).filter((f) => f.endsWith(`_${agent.sessionId}.jsonl`));
 	const files = [...own.map((f) => join(dir, f)), ...(agent.sessionFile ? [agent.sessionFile] : [])];
 	await Promise.all(files.map((f) => rm(f, { force: true })));
@@ -150,7 +150,7 @@ async function rollBack(agent: Agent, cwd: string): Promise<void> {
 	const window = agent.tmuxWindowId;
 	const steps = [
 		async () => window && (await run("tmux", ["kill-window", "-t", window], { cwd })),
-		() => forgetWorkspace(cwd, agent.name, true),
+		() => forgetWorkspace(cwd, cwd, agent.name, true),
 		() => removeSessions(agent),
 		() => removeMember(agent.id),
 	];
@@ -175,12 +175,12 @@ export default function (pi: ExtensionAPI, crew: Crew, promptGuidelines: string[
 		}),
 		async execute(_id, p, signal, _u, ctx) {
 			requireTmux();
-			const { id: crewId, repo } = joined(crew);
+			const { id: captainId, repo } = requireJoined(crew);
 			if (p.name === CAPTAIN) throw new Error(`"${CAPTAIN}" is reserved.`);
 			const id = agentId(repo, p.name);
 			checkSocketPath(id);
 			if (await readMember(id)) {
-				throw new Error(`Subagent "${p.name}" already exists; use \`/crew attach\` or \`crew_stop\`.`);
+				throw new Error(`Subagent "${p.name}" already exists; use \`/crew reopen\` or \`crew_stop\`.`);
 			}
 			const sessionFile = ctx.sessionManager.getSessionFile();
 			if (p.fork && !sessionFile) throw new Error("This session is not saved to a file, so it cannot be forked.");
@@ -192,17 +192,17 @@ export default function (pi: ExtensionAPI, crew: Crew, promptGuidelines: string[
 				repo,
 				workspace: path,
 				sessionId: `crew-${p.name}-${Date.now().toString(36)}`,
-				captain: crewId,
-				created: new Date().toISOString(),
+				captainId,
+				createdAt: new Date().toISOString(),
 				readOnly: p.readOnly,
 			};
 			const fork = p.fork && sessionFile ? ["--fork", sessionFile] : [];
 			const args = ["--session-id", agent.sessionId, "-n", p.name, ...fork];
 			try {
 				await writeMember(agent);
-				agent.tmuxWindowId = await openWindow(agent, crewId, args, ctx.cwd);
+				agent.tmuxWindowId = await openWindow(agent, captainId, args, ctx.cwd);
 				await writeMember(agent);
-				await waitUntilUp(id, signal);
+				await waitUntilRunning(id, signal);
 				// Over the socket rather than argv, which other users can read.
 				await send(id, { type: "message", from: CAPTAIN, text: p.task });
 			} catch (error) {
@@ -221,12 +221,12 @@ export default function (pi: ExtensionAPI, crew: Crew, promptGuidelines: string[
 		annotations: READ_ONLY,
 		parameters: Type.Object({}),
 		async execute(_id, _p, _signal, _u, ctx) {
-			const agents = await list(joined(crew).repo);
+			const agents = await list(requireJoined(crew).repo);
 			if (agents.length === 0) return text("No subagents.");
 			const blocks = await Promise.all(
 				agents.map(async (a) => {
-					const prompt = a.live?.prompt ? `\n    last prompt: ${clip(a.live.prompt, 120)}` : "";
-					const diff = (await changes(a, ctx.cwd)) || "no changes";
+					const prompt = a.status?.prompt ? `\n    last prompt: ${clip(a.status.prompt, 120)}` : "";
+					const diff = (await diffStat(a, ctx.cwd)) || "no changes";
 					return `${a.name}: ${describeActivity(a)}${prompt}\n    ${a.workspace}\n${diff.replace(/^/gm, "    ")}`;
 				}),
 			);
@@ -245,7 +245,7 @@ export default function (pi: ExtensionAPI, crew: Crew, promptGuidelines: string[
 			turns: Type.Optional(Type.Integer({ minimum: 1, description: "Messages to show (default 10)" })),
 		}),
 		async execute(_id, p) {
-			const agent = await find(joined(crew).repo, p.name);
+			const agent = await find(requireJoined(crew).repo, p.name);
 			const head = `${agent.name}: ${describeActivity(agent)}`;
 			if (!agent.sessionFile) return text(`${head}\n\nNo conversation yet.`);
 			return text(`${head}\n\n${await transcriptTail(agent.sessionFile, p.turns ?? 10)}`);
@@ -263,8 +263,8 @@ export default function (pi: ExtensionAPI, crew: Crew, promptGuidelines: string[
 			mode: StringEnum(["squash", "rebase"] as const),
 		}),
 		async execute(_id, p, signal, _u, ctx) {
-			const agent = await find(joined(crew).repo, p.name);
-			if (agent.live && agent.live.activity !== "idle") {
+			const agent = await find(requireJoined(crew).repo, p.name);
+			if (agent.status && agent.status.activity !== "idle") {
 				throw new Error(`"${p.name}" is ${describeActivity(agent)}; wait until it is idle.`);
 			}
 			await refreshWorkspace(agent.workspace, signal);
@@ -291,17 +291,17 @@ export default function (pi: ExtensionAPI, crew: Crew, promptGuidelines: string[
 			),
 		}),
 		async execute(_id, p, signal, _u, ctx) {
-			const agent = await find(joined(crew).repo, p.name);
-			if (agent.live) {
+			const agent = await find(requireJoined(crew).repo, p.name);
+			if (agent.status) {
 				// The agent may exit before its reply arrives; the poll below decides.
 				await send(agent.id, { type: "stop", from: CAPTAIN }).catch(() => undefined);
-				const stopped = await until(async () => !(await readLive(agent.id)), STOP_TIMEOUT_MS, signal);
+				const stopped = await pollUntil(async () => !(await readStatus(agent.id)), STOP_TIMEOUT_MS, signal);
 				if (!stopped) {
 					throw new Error(`"${p.name}" did not stop; it may be busy or waiting for you in its window.`);
 				}
 			}
-			if (!p.forget) return text(`Stopped "${p.name}". Reopen it with \`/crew attach\`.`);
-			const { path, deleted } = await forgetWorkspace(ctx.cwd, p.name, p.force, signal);
+			if (!p.forget) return text(`Stopped "${p.name}". Reopen it with \`/crew reopen\`.`);
+			const { path, deleted } = await forgetWorkspace(ctx.cwd, ctx.cwd, p.name, p.force, signal);
 			await removeSessions(agent);
 			const notes = await removeNotes(agent.repo, agent.name);
 			await removeMember(agent.id);

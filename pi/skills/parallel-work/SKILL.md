@@ -6,7 +6,7 @@ description: Work on one issue or feature in its own jj workspace, so several ag
 # Work in a parallel jj workspace
 
 One issue or feature per workspace.
-Workspaces live at `../<repo>.workspaces/<name>`, next to the main repository; `default` is the main one.
+Workspaces live at `../<repo>.workspaces/<name>`, next to the default workspace, named `default`.
 They share the repository's history, so commits and bookmarks made in one are visible from all.
 
 ## Start

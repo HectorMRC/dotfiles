@@ -1,13 +1,13 @@
 import type { Server } from "node:net";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { Box, Text } from "@earendil-works/pi-tui";
-import { mainRoot, workspaceRoot } from "../lib/jj/paths.ts";
+import { defaultWorkspaceRoot, workspaceRoot } from "../lib/jj/paths.ts";
 import registerCommands, { refreshWidget } from "./commands.ts";
 import registerCaptainTools from "./captain.ts";
 import { noteIndex, registerNoteTools } from "./notes.ts";
 import registerReadOnly from "./read-only.ts";
 import { agentId } from "./paths.ts";
-import { type Activity, type Live, readMember, removeLive, writeLive, writeMember } from "./registry.ts";
+import { type Activity, readMember, removeStatus, type Status, writeMember, writeStatus } from "./registry.ts";
 import { close, listen, type Message, send } from "./socket.ts";
 import { CAPTAIN, CUSTOM_TYPE, fromEnv } from "./state.ts";
 import registerSubagentTools, { registerSend } from "./subagent.ts";
@@ -24,8 +24,8 @@ export default function (pi: ExtensionAPI) {
 	const crew = fromEnv();
 	let server: Server | undefined;
 	let timer: NodeJS.Timeout | undefined;
-	let live: Live | undefined;
-	let beforePrompt: Pick<Live, "activity" | "tool"> | undefined;
+	let status: Status | undefined;
+	let beforePrompt: Pick<Status, "activity" | "tool"> | undefined;
 	let inDefaultWorkspace = false;
 
 	const promptGuidelines =
@@ -94,21 +94,21 @@ export default function (pi: ExtensionAPI) {
 	// Best effort: a missing captain or registry must never break the session.
 	const quietly = (promise: Promise<unknown>) => void promise.catch(() => undefined);
 
-	const update = (activity: Activity, patch: Partial<Live> = {}) => {
-		if (!live) return;
-		const updated = new Date().toISOString();
-		live = { ...live, activity, tool: undefined, waitingFor: undefined, ...patch, updated };
-		quietly(writeLive(live));
+	const update = (activity: Activity, patch: Partial<Status> = {}) => {
+		if (!status) return;
+		const updatedAt = new Date().toISOString();
+		status = { ...status, activity, tool: undefined, waitingFor: undefined, ...patch, updatedAt };
+		quietly(writeStatus(status));
 	};
 
 	const tellCaptain = (message: Message) => {
-		if (crew.role === "subagent" && crew.captain) quietly(send(crew.captain, message));
+		if (crew.role === "subagent" && crew.captainId) quietly(send(crew.captainId, message));
 	};
 
 	pi.on("session_start", async (_event, ctx) => {
 		crew.ctx = ctx;
 		try {
-			crew.repo = await mainRoot(ctx.cwd);
+			crew.repo = await defaultWorkspaceRoot(ctx.cwd);
 			inDefaultWorkspace = (await workspaceRoot(ctx.cwd)) === crew.repo;
 		} catch {
 			return;
@@ -124,8 +124,8 @@ export default function (pi: ExtensionAPI) {
 		}
 
 		if (crew.role === "subagent") {
-			live = { id, pid: process.pid, activity: "idle", updated: new Date().toISOString() };
-			await writeLive(live);
+			status = { id, pid: process.pid, activity: "idle", updatedAt: new Date().toISOString() };
+			await writeStatus(status);
 			const member = await readMember(id);
 			const sessionFile = ctx.sessionManager.getSessionFile();
 			if (member && sessionFile && member.sessionFile !== sessionFile) {
@@ -142,8 +142,8 @@ export default function (pi: ExtensionAPI) {
 		timer = undefined;
 		if (server && crew.id) await close(server, crew.id).catch(() => undefined);
 		server = undefined;
-		if (live) await removeLive(live.id);
-		live = undefined;
+		if (status) await removeStatus(status.id);
+		status = undefined;
 		crew.ctx?.ui.setWidget(CUSTOM_TYPE, undefined);
 		crew.ctx = undefined;
 	});
@@ -159,15 +159,15 @@ export default function (pi: ExtensionAPI) {
 		event.systemPromptOptions.sections.crew = `${role}\n\nShared notes (read with \`crew_note_read\`):\n${index || "(none yet)"}`;
 	});
 
-	pi.on("agent_start", () => update("working", { prompt: live?.prompt }));
-	pi.on("tool_execution_start", (event) => update("working", { prompt: live?.prompt, tool: event.toolName }));
-	pi.on("tool_execution_end", () => update("working", { prompt: live?.prompt }));
+	pi.on("agent_start", () => update("working", { prompt: status?.prompt }));
+	pi.on("tool_execution_start", (event) => update("working", { prompt: status?.prompt, tool: event.toolName }));
+	pi.on("tool_execution_end", () => update("working", { prompt: status?.prompt }));
 
 	pi.on("ui_prompt_start", (event) => {
 		// Titles may carry theme colours.
 		const title = event.title?.replace(/\x1b\[[0-9;]*m/g, "");
-		if (live && live.activity !== "waiting") beforePrompt = { activity: live.activity, tool: live.tool };
-		update("waiting", { prompt: live?.prompt, waitingFor: title });
+		if (status && status.activity !== "waiting") beforePrompt = { activity: status.activity, tool: status.tool };
+		update("waiting", { prompt: status?.prompt, waitingFor: title });
 		if (crew.role !== "subagent") return;
 		tellCaptain({ type: "waiting", from: crew.name, title });
 		// tmux flags the window in its status bar.
@@ -175,13 +175,13 @@ export default function (pi: ExtensionAPI) {
 	});
 	// Prompts also open while idle, e.g. plan mode's picker after a run settles.
 	pi.on("ui_prompt_end", () => {
-		update(beforePrompt?.activity ?? "working", { prompt: live?.prompt, tool: beforePrompt?.tool });
+		update(beforePrompt?.activity ?? "working", { prompt: status?.prompt, tool: beforePrompt?.tool });
 		beforePrompt = undefined;
 		tellCaptain({ type: "resumed", from: crew.name });
 	});
 
 	pi.on("agent_settled", () => {
-		update("idle", { prompt: live?.prompt });
+		update("idle", { prompt: status?.prompt });
 		tellCaptain({ type: "settled", from: crew.name });
 	});
 }

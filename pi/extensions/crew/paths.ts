@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { chmod, mkdir } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
-import { checkName } from "../lib/jj/paths.ts";
+import { validateWorkspaceName } from "../lib/jj/paths.ts";
 
 // Linux `sun_path` holds 108 bytes including the terminating NUL.
 const MAX_SOCKET_PATH = 107;
@@ -16,8 +16,8 @@ export function stateDir(): string {
 	return join(process.env.XDG_STATE_HOME || join(homedir(), ".local", "state"), "pi", "crew");
 }
 
-export function notesDir(main: string): string {
-	return join(dirname(main), `${basename(main)}.workspaces`, ".crew", "notes");
+export function notesDir(defaultRoot: string): string {
+	return join(dirname(defaultRoot), `${basename(defaultRoot)}.workspaces`, ".crew", "notes");
 }
 
 export async function ensureDir(path: string): Promise<string> {
@@ -43,7 +43,7 @@ export function socketPath(id: string): string {
 	return path;
 }
 
-export function liveFile(id: string): string {
+export function statusFile(id: string): string {
 	return inRuntimeDir(id, "json");
 }
 
@@ -55,8 +55,8 @@ export function memberFile(id: string): string {
 
 // One crew per repository: the captain is `<repo>-<hash>`, subagents are `<repo>-<hash>.<name>`.
 // The hash of the full path keeps same-named repositories apart.
-export function agentId(main: string, name?: string): string {
-	if (name) checkName(name);
-	const crew = `${basename(main)}-${createHash("sha256").update(main).digest("hex").slice(0, 8)}`;
+export function agentId(defaultRoot: string, name?: string): string {
+	if (name) validateWorkspaceName(name);
+	const crew = `${basename(defaultRoot)}-${createHash("sha256").update(defaultRoot).digest("hex").slice(0, 8)}`;
 	return name ? `${crew}.${name}` : crew;
 }

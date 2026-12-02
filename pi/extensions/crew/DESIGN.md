@@ -19,8 +19,8 @@ The captain brings finished work back into its own working copy.
 | Crew | The captain and subagents of one repository. |
 | Captain | The agent the user starts; one per repository. |
 | Subagent | An agent started by the captain for one task. |
-| Main workspace | The repository's original working copy, called `default` in jj. It identifies the repository. |
-| Workspace | A jj working copy; a subagent's lives at `<repo>.workspaces/<name>`, next to the main one. |
+| Default workspace | The repository's original working copy, called `default` in jj. It identifies the repository. |
+| Workspace | A jj working copy; a subagent's lives at `<repo>.workspaces/<name>`, next to the default one. |
 | Member | A subagent's durable record; it survives restarts and reboots. |
 | Status | A running agent's volatile record: process, activity and current tool. |
 | Note | A short Markdown document shared by the whole crew of a repository. |
@@ -66,7 +66,7 @@ The captain brings finished work back into its own working copy.
 
 ### Workflows
 
-23. As a user, the captain asks me, before working on a multi-step task in the main workspace, whether to hand it to a subagent instead; it asks once per task and accepts a no.
+23. As a user, the captain asks me, before working on a multi-step task in the default workspace, whether to hand it to a subagent instead; it asks once per task and accepts a no.
 24. As a user, after making a plan in plan mode, I choose "Hand off to a subagent" and the plan goes to a new subagent.
 25. As a user, I ask for a review of a branch, a pull request or my own work, and the captain offers a read-only reviewer whose workspace is at that exact revision, so it reads the real files without disturbing anyone.
 
@@ -113,14 +113,14 @@ All directories are created with mode 0700.
 
 ### Roles
 
-An agent is a subagent if and only if its environment defines all of `PI_CREW_ID`, `PI_CREW_NAME` and `PI_CREW_CAPTAIN`.
+An agent is a subagent if and only if its environment defines all of `PI_CREW_ID`, `PI_CREW_NAME` and `PI_CREW_CAPTAIN_ID`.
 `PI_CREW_READ_ONLY=1` additionally makes it read-only.
 Any other agent started inside a jj repository is a captain candidate.
 
 ### Repository and ids
 
-The repository is identified by the absolute, symlink-resolved path of its main workspace, found from any of its workspaces.
-The crew id is the main workspace's folder name, a dash, and the first 8 hex characters of the SHA-256 of that full path, so same-named repositories never share a crew.
+The repository is identified by the absolute, symlink-resolved path of its default workspace, found from any of its workspaces.
+The crew id is the default workspace's directory name, a dash, and the first 8 hex characters of the SHA-256 of that full path, so same-named repositories never share a crew.
 The captain's id is the crew id.
 A subagent's id is the crew id, a dot, and the subagent's name.
 
@@ -160,8 +160,8 @@ Status files and sockets get the sticky bit, which exempts them from the 6-hour 
 
 ### Listing
 
-Listing a crew reads every member file, keeps those whose repository is this crew's, attaches each one's live status if any, and sorts them by creation time.
-A member without a live status is "stopped".
+Listing a crew reads every member file, keeps those whose repository is this crew's, adds each one's status if any, and sorts them by creation time.
+A member without a status is "stopped".
 
 ## 8. Messaging protocol
 
@@ -237,13 +237,13 @@ A stopped subagent keeps its member file, workspace and session.
 
 ### Reopening
 
-`/crew attach` opens a new window for a stopped member, resuming its recorded session file or session id, with the same crew variables and read-only flag, records the new window id, and waits until it answers.
+`/crew reopen` opens a new window for a stopped member, resuming its recorded session file or session id, with the same crew variables and read-only flag, records the new window id, and waits until it answers.
 
 ### Forgetting
 
 Forgetting stops the subagent if needed, then:
-1. forgets the jj workspace and deletes its folder, subject to the unsaved work check in section 11;
-2. deletes the subagent's own session files: files in the agent's default session folder for that workspace whose name ends with its session id, and the recorded session file; each folder is removed only if left empty, so sessions the user started there survive;
+1. forgets the jj workspace and deletes its directory, subject to the unsaved work check in section 11;
+2. deletes the subagent's own session files: files in the agent's default session directory for that workspace whose name ends with its session id, and the recorded session file; each directory is removed only if left empty, so sessions the user started there survive;
 3. deletes the notes whose recorded author is the subagent;
 4. deletes the member file.
 
@@ -279,12 +279,12 @@ Forgetting stops the subagent if needed, then:
 
 | Operation | Behaviour |
 |---|---|
-| Find the repository | The current workspace's root, and the main workspace, which a secondary workspace's metadata points to. |
-| Create a workspace | Create the parent folder, then add a named jj workspace at the target path on top of the requested revision. |
+| Find the repository | The current workspace's root, and the default workspace, which a secondary workspace's metadata points to. |
+| Create a workspace | Create the parent directory, then add a named jj workspace at the target path on top of the requested revision. |
 | Snapshot a workspace | Run any jj command inside it, so jj records file changes made there. Done before landing and before the unsaved work check. |
 | A subagent's own work | Mutable commits that are ancestors of the subagent's working copy and not ancestors of the captain's working copy. Restricting to mutable commits keeps trunk or remote history out when the subagent started from a newer base. |
 | Unsaved work check | Non-empty commits between trunk and the workspace's working copy that are not ancestors of any bookmark, any remote bookmark, or another workspace's working copy. If any exist, forgetting refuses unless forced. Counting other working copies lets a reviewer built on top of the captain's unsaved work be forgotten. |
-| Forget a workspace | Refuse for `default` and for the current workspace; check unsaved work; run jj workspace forget; delete the folder. |
+| Forget a workspace | Refuse for `default` and for the current workspace; check unsaved work; run jj workspace forget; delete the directory. |
 
 The same workspace helpers back the general `jj-workspace-*` tools, so both behave identically.
 
@@ -300,7 +300,7 @@ The note guideline asks for short notes with a one-line summary first; read-only
 
 Before every run, the agent adds a `crew` section to its system prompt containing:
 - its role: captain of the crew, or subagent `<name>` in its own workspace, addressing the captain as `captain`, and whether it is read-only;
-- for a captain in the main workspace only, the hand-off rule: before changing files for a task with several steps, ask once whether to hand it to a subagent; skip questions, small fixes and tasks where the user already chose where to work, such as executing a plan; for reviews of a branch, a pull request or larger work, offer a read-only reviewer as the `code-review` skill describes;
+- for a captain in the default workspace only, the hand-off rule: before changing files for a task with several steps, ask once whether to hand it to a subagent; skip questions, small fixes and tasks where the user already chose where to work, such as executing a plan; for reviews of a branch, a pull request or larger work, offer a read-only reviewer as the `code-review` skill describes;
 - the index of shared notes: one line per note with its title and the first line of its body.
 
 ### Read-only enforcement
@@ -321,7 +321,7 @@ Forgetting a subagent deletes the notes it last wrote.
 | Element | Behaviour |
 |---|---|
 | `/crew [name]` | Switches tmux to a running subagent's window by window id, falling back to its name; without a name, offers a picker listing subagents waiting for the user first. |
-| `/crew attach [name]` | Reopens a stopped subagent; without a name, offers a picker. |
+| `/crew reopen [name]` | Reopens a stopped subagent; without a name, offers a picker. |
 | Widget | Above the captain's input, one line per member with its name and activity; waiting ones first and highlighted, stopped ones dimmed. Refreshed every 5 seconds and after every crew message. |
 | Notifications | Captain only: subagent idle, subagent waiting for the user. |
 | Bell | A subagent rings the terminal bell when it starts waiting for the user. |
@@ -388,12 +388,11 @@ These findings of the second security review are accepted but not yet implemente
 - a reused process id can make a crashed subagent look alive;
 - forgetting a subagent deletes notes it last edited, even if another agent created them;
 - resuming a user session in a subagent window records it as the subagent's session, so forgetting deletes it;
-- the runtime fallback under the temporary directory does not check ownership of existing folders;
+- the runtime fallback under the temporary directory does not check ownership of existing directories;
 - plan mode can reactivate write tools in a read-only subagent, although calls stay blocked;
 - the start timeout can expire while the user answers a trust prompt in the new window;
 - a second captain reports a misleading error;
-- note titles containing newlines break the index;
-- several names are inconsistent, e.g. the captain's id is called `crewId`, `captain` and `PI_CREW_CAPTAIN`.
+- note titles containing newlines break the index.
 
 Subagents get the tmux server's environment, so variables set only in the captain's shell, such as a project dev shell's `PATH`, are missing in them.
 
@@ -407,7 +406,7 @@ Only one captain can run per repository; two crews on one repository would need 
 4. `crew_list` and `crew_status` show its activity, changes and conversation.
 5. `/crew` switches to its window.
 6. A committed change in the subagent appears in `crew_list` and lands with both modes.
-7. A stopped subagent shows as stopped and reopens with its conversation through `/crew attach`.
+7. A stopped subagent shows as stopped and reopens with its conversation through `/crew reopen`.
 8. After forgetting, no workspace, jj workspace, member file, status file, socket, session file or note of it remains.
 9. A read-only reviewer at a given revision cannot edit, cannot message other subagents, and its findings arrive as a report.
 10. A second captain on the same repository disables its crew tools; captains of different repositories, including same-named ones, work side by side.

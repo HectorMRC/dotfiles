@@ -20,7 +20,7 @@ export async function defaultWorkspaceRoot(cwd: string, signal?: AbortSignal): P
 	return realpath(dirname(dirname(target)));
 }
 
-export function checkName(name: string): string {
+export function validateWorkspaceName(name: string): string {
 	if (!NAME.test(name)) {
 		throw new Error(`Invalid workspace name "${name}": use letters, digits, ".", "_" or "-", without "..".`);
 	}
@@ -29,7 +29,7 @@ export function checkName(name: string): string {
 
 export function pathFor(defaultRoot: string, name: string): string {
 	if (name === DEFAULT_WORKSPACE) return defaultRoot;
-	checkName(name);
+	validateWorkspaceName(name);
 	return join(dirname(defaultRoot), `${basename(defaultRoot)}.workspaces`, name);
 }
 
@@ -38,7 +38,7 @@ export async function workspacePath(cwd: string, name: string, signal?: AbortSig
 }
 
 // Undefined outside a jj workspace.
-export async function currentWorkspaceRoot(cwd: string, signal?: AbortSignal): Promise<string | undefined> {
+export async function tryWorkspaceRoot(cwd: string, signal?: AbortSignal): Promise<string | undefined> {
 	return workspaceRoot(cwd, signal).catch(() => undefined);
 }
 
@@ -51,7 +51,7 @@ export async function otherWorkspace(
 ): Promise<string> {
 	const path = await workspacePath(repository, name, signal);
 	if (!(await exists(path))) throw new Error(`Workspace "${name}" does not exist at ${path}.`);
-	if (path === (await currentWorkspaceRoot(cwd, signal))) throw new Error(`Already in workspace "${name}".`);
+	if (path === (await tryWorkspaceRoot(cwd, signal))) throw new Error(`Already in workspace "${name}".`);
 	return path;
 }
 

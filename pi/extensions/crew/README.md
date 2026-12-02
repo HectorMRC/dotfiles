@@ -7,7 +7,7 @@ Requires tmux: the captain must run inside it.
 
 ## Roles
 
-A pi started with `PI_CREW_ID`, `PI_CREW_NAME` and `PI_CREW_CAPTAIN` is a subagent; any other pi in a jj repository is the captain of that repository's crew.
+A pi started with `PI_CREW_ID`, `PI_CREW_NAME` and `PI_CREW_CAPTAIN_ID` is a subagent; any other pi in a jj repository is the captain of that repository's crew.
 Only one captain per repository: a second one gets the crew tools disabled.
 
 ## Tools
@@ -38,7 +38,7 @@ It keeps only read-only tools, plus `crew_send` and `crew_report`, and blocks an
 ## Commands
 
 - `/crew [name]` switches to a subagent's tmux window, those waiting for you first.
-- `/crew attach [name]` reopens a stopped subagent with its conversation.
+- `/crew reopen [name]` reopens a stopped subagent with its conversation.
 
 The captain shows a widget listing the subagents, and is notified when one goes idle or waits for you.
 A subagent waiting for a confirmation also rings the bell, which tmux flags in its status bar.

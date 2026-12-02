@@ -67,7 +67,7 @@ export function send(id: string, message: Message, timeoutMs = TIMEOUT_MS): Prom
 	});
 }
 
-export async function isUp(id: string): Promise<boolean> {
+export async function isRunning(id: string): Promise<boolean> {
 	return send(id, { type: "ping" }, 1000).then(
 		() => true,
 		() => false,
@@ -76,7 +76,7 @@ export async function isUp(id: string): Promise<boolean> {
 
 export async function listen(id: string, handle: (message: Message) => Promise<void> | void): Promise<Server> {
 	const path = socketPath(id);
-	if (await isUp(id)) throw new Error(`Another agent is already running as "${id}".`);
+	if (await isRunning(id)) throw new Error(`Another agent is already running as "${id}".`);
 	await ensureDir(runtimeDir());
 	await rm(path, { force: true });
 

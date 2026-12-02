@@ -38,7 +38,7 @@ export default function (pi: ExtensionAPI, promptGuidelines: string[]) {
 
 	pi.registerCommand("workspace", {
 		description:
-			"Move this session into a jj workspace: /workspace <name> [repository] (`default` is the main one)",
+			"Move this session into a jj workspace: /workspace <name> [repository] (`default` for the default workspace)",
 		handler: async (args, ctx) => {
 			const [, name = "", rest = ""] = args.trim().match(/^(\S*)\s*(.*)$/) ?? [];
 			const repository = rest || undefined;
@@ -57,7 +57,7 @@ export default function (pi: ExtensionAPI, promptGuidelines: string[]) {
 		name: "jj-workspace-switch",
 		label: "jj workspace switch",
 		description:
-			"Move this session, with its conversation, into a jj workspace (`default` is the main one) after this response. All tools then run there.",
+			"Move this session, with its conversation, into a jj workspace (`default` for the default workspace) after this response. All tools then run there.",
 		promptGuidelines,
 		parameters: Type.Object({
 			name: Type.String({ description: "Workspace name" }),
