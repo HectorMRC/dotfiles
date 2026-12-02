@@ -44,6 +44,13 @@ in
       autoload -U colors && colors
       PROMPT='╭─ %F{${success}}%n@%m%f %F{${info}}%~%f
       ╰─ '
+
+      # Keep the two-line prompt at the bottom of a clean window.
+      prompt-to-bottom() { print -n "\e[$((LINES - 1));1H" }
+      clear() { command clear; prompt-to-bottom }
+      clear-screen-bottom() { zle -I; clear }
+      zle -N clear-screen clear-screen-bottom
+      prompt-to-bottom
     '';
   };
 }
