@@ -34,6 +34,7 @@ const READABLE_ROOTS = [
 	CACHE_DIR,
 	join(homedir(), ".cargo", "registry"),
 	join(homedir(), ".cargo", "git"),
+	join(homedir(), "git", "hectormrc", "dotfiles"),
 	"/nix/store",
 ];
 

@@ -14,6 +14,7 @@ let
       (contextDir + "/tool-usage.md")
       (contextDir + "/version-control.md")
       (contextDir + "/writing.md")
+      (contextDir + "/learning.md")
     ]
   );
 
