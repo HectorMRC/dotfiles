@@ -5,8 +5,13 @@ import { cargoBuild, targetArgs, targetParams } from "./run-cargo.ts";
 export default defineTool({
 	name: "cargo-clippy",
 	label: "cargo clippy",
-	description: "Lint and type-check a Rust crate or workspace with clippy (all targets).",
+	description:
+		"Lint and type-check a Rust crate or workspace with clippy (all targets).",
 	parameters: Type.Object(targetParams),
 	execute: (_id, p, signal, _u, ctx) =>
-		cargoBuild(["clippy", ...targetArgs(p), "--all-targets", "--message-format=short"], ctx, signal),
+		cargoBuild(
+			["clippy", ...targetArgs(p), "--all-targets", "--message-format=short"],
+			ctx,
+			signal,
+		),
 });

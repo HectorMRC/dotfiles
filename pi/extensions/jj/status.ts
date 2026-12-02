@@ -11,5 +11,6 @@ export default defineTool({
 		"Show jj (jujutsu) working copy status. Also snapshots the working copy, which auto-tracks new files into the colocated git tree so nix flake evaluation can see them.",
 	annotations: READ_ONLY,
 	parameters: Type.Object({ repository }),
-	execute: (_id, p, signal, _u, ctx) => jj(["status"], repositoryPath(ctx.cwd, p.repository), signal),
+	execute: (_id, p, signal, _u, ctx) =>
+		jj(["status"], repositoryPath(ctx.cwd, p.repository), signal),
 });

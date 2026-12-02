@@ -1,4 +1,7 @@
-import { defineTool, withFileMutationQueue } from "@earendil-works/pi-coding-agent";
+import {
+	defineTool,
+	withFileMutationQueue,
+} from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 import { resolvePath } from "../lib/tool-params.ts";
 import { text } from "../lib/tool-result.ts";
@@ -18,7 +21,10 @@ export default defineTool({
 			const cut = range(lines, p.start, p.end);
 			lines.splice(p.start - 1, cut.length);
 			await save(path, lines, trailingNewline);
-			return text(`Cut ${cut.length} lines into buffer "${p.buffer}".`, { buffer: p.buffer, lines: cut });
+			return text(`Cut ${cut.length} lines into buffer "${p.buffer}".`, {
+				buffer: p.buffer,
+				lines: cut,
+			});
 		});
 	},
 });

@@ -14,5 +14,9 @@ export default defineTool({
 		repository,
 	}),
 	execute: (_id, p, signal, _u, ctx) =>
-		jjWithLog(["describe", "-m", p.message, p.revision ?? "@"], repositoryPath(ctx.cwd, p.repository), signal),
+		jjWithLog(
+			["describe", "-m", p.message, p.revision ?? "@"],
+			repositoryPath(ctx.cwd, p.repository),
+			signal,
+		),
 });

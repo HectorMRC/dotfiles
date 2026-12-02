@@ -22,6 +22,10 @@ export default defineTool({
 		const args = ["restore"];
 		if (p.from) args.push("--from", p.from);
 		if (p.into) args.push("--into", p.into);
-		return jjWithLog([...args, ...(p.filesets ?? [])], repositoryPath(ctx.cwd, p.repository), signal);
+		return jjWithLog(
+			[...args, ...(p.filesets ?? [])],
+			repositoryPath(ctx.cwd, p.repository),
+			signal,
+		);
 	},
 });

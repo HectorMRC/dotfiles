@@ -3,7 +3,9 @@ import { isAbsolute, join, resolve } from "node:path";
 import { Type } from "typebox";
 
 export const stringOrList = (description: string) =>
-	Type.Optional(Type.Union([Type.String(), Type.Array(Type.String())], { description }));
+	Type.Optional(
+		Type.Union([Type.String(), Type.Array(Type.String())], { description }),
+	);
 
 export function resolvePath(cwd: string, path: string): string {
 	let p = path.startsWith("@") ? path.slice(1) : path;
@@ -12,10 +14,17 @@ export function resolvePath(cwd: string, path: string): string {
 	return isAbsolute(p) ? p : resolve(cwd, p);
 }
 
-export function exactlyOne(params: Record<string, unknown>, names: string[]): string {
-	const set = names.filter((n) => params[n] !== undefined && params[n] !== false);
+export function exactlyOne(
+	params: Record<string, unknown>,
+	names: string[],
+): string {
+	const set = names.filter(
+		(n) => params[n] !== undefined && params[n] !== false,
+	);
 	if (set.length !== 1)
-		throw new Error(`Set exactly one of ${names.map((n) => `\`${n}\``).join(", ")} (got ${set.length}).`);
+		throw new Error(
+			`Set exactly one of ${names.map((n) => `\`${n}\``).join(", ")} (got ${set.length}).`,
+		);
 	return set[0];
 }
 

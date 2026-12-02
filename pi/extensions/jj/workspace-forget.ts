@@ -11,7 +11,11 @@ export default defineTool({
 		"Forget a jj workspace and delete its directory. Commits stay in the repository. Refuses the current workspace and, unless `force`, one with changes no bookmark points to.",
 	parameters: Type.Object({
 		name: Type.String({ description: "Workspace name" }),
-		force: Type.Optional(Type.Boolean({ description: "Forget even with changes no bookmark points to" })),
+		force: Type.Optional(
+			Type.Boolean({
+				description: "Forget even with changes no bookmark points to",
+			}),
+		),
 		repository,
 	}),
 	async execute(_id, p, signal, _u, ctx) {
@@ -22,6 +26,8 @@ export default defineTool({
 			p.force,
 			signal,
 		);
-		return text(`Forgot workspace "${p.name}"${deleted ? ` and deleted ${path}` : ""}.`);
+		return text(
+			`Forgot workspace "${p.name}"${deleted ? ` and deleted ${path}` : ""}.`,
+		);
 	},
 });

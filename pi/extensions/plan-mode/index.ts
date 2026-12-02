@@ -1,13 +1,23 @@
 import type { AgentMessage } from "@earendil-works/pi-agent-core";
 import type { AssistantMessage, TextContent } from "@earendil-works/pi-ai";
-import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import type {
+	ExtensionAPI,
+	ExtensionContext,
+} from "@earendil-works/pi-coding-agent";
 import { Key, truncateToWidth } from "@earendil-works/pi-tui";
 import { type PlanEditorMode, PlanModeEditor } from "./editor.ts";
-import { extractTodoItems, markCompletedSteps, type TodoItem } from "./todo-items.ts";
+import {
+	extractTodoItems,
+	markCompletedSteps,
+	type TodoItem,
+} from "./todo-items.ts";
 
 const PLAN_MODE_TOOLS = ["read", "rg", "fd", "ls"];
 const NORMAL_MODE_TOOLS = ["read", "edit", "write", "rg", "fd", "ls"];
-const PLAN_MANAGED_TOOLS = new Set<string>([...PLAN_MODE_TOOLS, ...NORMAL_MODE_TOOLS]);
+const PLAN_MANAGED_TOOLS = new Set<string>([
+	...PLAN_MODE_TOOLS,
+	...NORMAL_MODE_TOOLS,
+]);
 // Loads deferred tools, such as MCP ones. Plan mode keeps only the read-only matches.
 const TOOL_SEARCH = "tool_search";
 
@@ -56,7 +66,10 @@ export default function planModeExtension(pi: ExtensionAPI): void {
 				mode: editorMode,
 				progress: () => {
 					const current = todoItems.findIndex((t) => !t.completed);
-					return { current: current === -1 ? todoItems.length : current + 1, total: todoItems.length };
+					return {
+						current: current === -1 ? todoItems.length : current + 1,
+						total: todoItems.length,
+					};
 				},
 				theme: () => ctx.ui.theme,
 				ctx: () => ctx,
@@ -79,7 +92,8 @@ export default function planModeExtension(pi: ExtensionAPI): void {
 			const theme = ctx.ui.theme;
 			const lines: string[] = [];
 			const previous = todoItems.slice(0, current).findLast((t) => t.completed);
-			if (previous) lines.push(theme.fg("dim", `☑ ${theme.strikethrough(previous.title)}`));
+			if (previous)
+				lines.push(theme.fg("dim", `☑ ${theme.strikethrough(previous.title)}`));
 			const currentItem = todoItems[current];
 			if (currentItem) {
 				lines.push(theme.bold(`☐ ${currentItem.title}`));
@@ -88,10 +102,12 @@ export default function planModeExtension(pi: ExtensionAPI): void {
 			const next = todoItems.slice(current + 1).find((t) => !t.completed);
 			if (next) {
 				lines.push(theme.fg("muted", `☐ ${next.title}`));
-				if (next.description) lines.push(theme.fg("muted", `  ${next.description}`));
+				if (next.description)
+					lines.push(theme.fg("muted", `  ${next.description}`));
 			}
 			ctx.ui.setWidget("plan-todos", () => ({
-				render: (width: number) => lines.map((line) => truncateToWidth(line, width, "…")),
+				render: (width: number) =>
+					lines.map((line) => truncateToWidth(line, width, "…")),
 				invalidate: () => {},
 			}));
 		} else {
@@ -105,11 +121,17 @@ export default function planModeExtension(pi: ExtensionAPI): void {
 
 	function isPlanModeTool(name: string): boolean {
 		if (name === TOOL_SEARCH || PLAN_MODE_TOOLS.includes(name)) return true;
-		return pi.getAllTools().find((t) => t.name === name)?.annotations?.readOnlyHint === true;
+		return (
+			pi.getAllTools().find((t) => t.name === name)?.annotations
+				?.readOnlyHint === true
+		);
 	}
 
 	function getPlanModeTools(activeToolNames: string[]): string[] {
-		return uniqueToolNames([...activeToolNames.filter(isPlanModeTool), ...PLAN_MODE_TOOLS]);
+		return uniqueToolNames([
+			...activeToolNames.filter(isPlanModeTool),
+			...PLAN_MODE_TOOLS,
+		]);
 	}
 
 	function getNormalModeTools(activeToolNames: string[]): string[] {
@@ -130,7 +152,9 @@ export default function planModeExtension(pi: ExtensionAPI): void {
 		const active = pi.getActiveTools();
 		// Keeps the tools loaded with tool_search during plan mode.
 		pi.setActiveTools(
-			toolsBeforePlanMode ? uniqueToolNames([...toolsBeforePlanMode, ...active]) : getNormalModeTools(active),
+			toolsBeforePlanMode
+				? uniqueToolNames([...toolsBeforePlanMode, ...active])
+				: getNormalModeTools(active),
 		);
 		toolsBeforePlanMode = undefined;
 	}
@@ -147,7 +171,11 @@ export default function planModeExtension(pi: ExtensionAPI): void {
 	function completePlan(ctx: ExtensionContext): void {
 		const completedList = todoItems.map((t) => `~~${t.text}~~`).join("\n");
 		pi.sendMessage(
-			{ customType: "plan-complete", content: `**Plan Complete!** ✓\n\n${completedList}`, display: true },
+			{
+				customType: "plan-complete",
+				content: `**Plan Complete!** ✓\n\n${completedList}`,
+				display: true,
+			},
 			{ triggerTurn: false },
 		);
 		executionMode = false;
@@ -184,20 +212,27 @@ export default function planModeExtension(pi: ExtensionAPI): void {
 				ctx.ui.notify("No todos. Create a plan first with /plan", "info");
 				return;
 			}
-			const list = todoItems.map((item, i) => `${i + 1}. ${item.completed ? "✓" : "○"} ${item.text}`).join("\n");
+			const list = todoItems
+				.map(
+					(item, i) => `${i + 1}. ${item.completed ? "✓" : "○"} ${item.text}`,
+				)
+				.join("\n");
 			ctx.ui.notify(`Plan Progress:\n${list}`, "info");
 		},
 	});
 
 	pi.registerCommand("done", {
-		description: "Mark plan steps as done up to the given step (default: the current step)",
+		description:
+			"Mark plan steps as done up to the given step (default: the current step)",
 		handler: async (args, ctx) => {
 			if (!executionMode || todoItems.length === 0) {
 				ctx.ui.notify("No plan is being executed", "info");
 				return;
 			}
 			const requested = args.match(/\d+/)?.[0];
-			const last = requested ? Number(requested) : todoItems.find((t) => !t.completed)?.step;
+			const last = requested
+				? Number(requested)
+				: todoItems.find((t) => !t.completed)?.step;
 			for (const item of todoItems) {
 				if (last !== undefined && item.step <= last) item.completed = true;
 			}
@@ -224,7 +259,10 @@ export default function planModeExtension(pi: ExtensionAPI): void {
 
 	pi.on("tool_call", async (event) => {
 		if (!planModeEnabled || isPlanModeTool(event.toolName)) return;
-		return { block: true, reason: `Plan mode allows read-only tools only; ${event.toolName} is not read-only` };
+		return {
+			block: true,
+			reason: `Plan mode allows read-only tools only; ${event.toolName} is not read-only`,
+		};
 	});
 
 	pi.on("context", async (event) => {
@@ -233,7 +271,10 @@ export default function planModeExtension(pi: ExtensionAPI): void {
 		return {
 			messages: event.messages.filter((m) => {
 				const { customType } = m as { customType?: string };
-				return customType !== "plan-mode-context" && customType !== "plan-execution-context";
+				return (
+					customType !== "plan-mode-context" &&
+					customType !== "plan-execution-context"
+				);
 			}),
 		};
 	});
@@ -268,7 +309,12 @@ Do not execute the plan until the execute message arrives.`,
 	});
 
 	function syncDoneTags(message: AgentMessage, ctx: ExtensionContext): boolean {
-		if (!executionMode || todoItems.length === 0 || !isAssistantMessage(message)) return false;
+		if (
+			!executionMode ||
+			todoItems.length === 0 ||
+			!isAssistantMessage(message)
+		)
+			return false;
 		const before = todoItems.filter((t) => t.completed).length;
 		markCompletedSteps(getTextContent(message), todoItems);
 		const changed = todoItems.filter((t) => t.completed).length !== before;
@@ -296,13 +342,19 @@ Do not execute the plan until the execute message arrives.`,
 		if (!planModeEnabled || !ctx.hasUI) return;
 
 		// Only prompt when the last message has a plan, not on follow-up answers.
-		const lastAssistant = [...event.messages].reverse().find(isAssistantMessage);
-		const extracted = lastAssistant ? extractTodoItems(getTextContent(lastAssistant)) : [];
+		const lastAssistant = [...event.messages]
+			.reverse()
+			.find(isAssistantMessage);
+		const extracted = lastAssistant
+			? extractTodoItems(getTextContent(lastAssistant))
+			: [];
 		if (extracted.length === 0) return;
 		todoItems = extracted;
 		persistState();
 
-		const todoListText = todoItems.map((t, i) => `${i + 1}. ☐ ${t.text}`).join("\n");
+		const todoListText = todoItems
+			.map((t, i) => `${i + 1}. ☐ ${t.text}`)
+			.join("\n");
 		const choice = await ctx.ui.select("Plan mode - what next?", [
 			"Execute the plan (track progress)",
 			"Stay in plan mode",
@@ -328,7 +380,11 @@ ${todoListText}
 Start with: ${firstTodoItem.text}
 ${DONE_TAG_INSTRUCTIONS}`;
 			pi.sendMessage(
-				{ customType: "plan-mode-execute", content: execMessage, display: true },
+				{
+					customType: "plan-mode-execute",
+					content: execMessage,
+					display: true,
+				},
 				{ triggerTurn: true, deliverAs: "followUp" },
 			);
 		} else if (choice === "Refine the plan") {
@@ -356,14 +412,18 @@ ${DONE_TAG_INSTRUCTIONS}`;
 		const entries = ctx.sessionManager.getEntries();
 
 		const planModeEntry = entries
-			.filter((e: { type: string; customType?: string }) => e.type === "custom" && e.customType === "plan-mode")
+			.filter(
+				(e: { type: string; customType?: string }) =>
+					e.type === "custom" && e.customType === "plan-mode",
+			)
 			.pop() as { data?: PlanModeState } | undefined;
 
 		if (planModeEntry?.data) {
 			planModeEnabled = planModeEntry.data.enabled ?? planModeEnabled;
 			todoItems = planModeEntry.data.todos ?? todoItems;
 			executionMode = planModeEntry.data.executing ?? executionMode;
-			toolsBeforePlanMode = planModeEntry.data.toolsBeforePlanMode ?? toolsBeforePlanMode;
+			toolsBeforePlanMode =
+				planModeEntry.data.toolsBeforePlanMode ?? toolsBeforePlanMode;
 		}
 
 		// Ignore [DONE:n] tags from previous plans.
@@ -395,7 +455,8 @@ ${DONE_TAG_INSTRUCTIONS}`;
 
 		if (planModeEnabled) {
 			// Don't snapshot the previous session's read-only set as the "normal" tools.
-			if (wasPlanMode && toolsBeforePlanMode === undefined) toolsBeforePlanMode = previousTools;
+			if (wasPlanMode && toolsBeforePlanMode === undefined)
+				toolsBeforePlanMode = previousTools;
 			enablePlanModeTools();
 		} else if (wasPlanMode) {
 			// Previous session left the read-only tool set active.

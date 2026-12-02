@@ -19,11 +19,16 @@ export default defineTool({
 	}),
 	execute: (_id, p, signal, _u, ctx) => {
 		const what = exactlyOne(p, ["source", "revisions"]);
-		if (p.onto === undefined && p.insertAfter === undefined && p.insertBefore === undefined) {
+		if (
+			p.onto === undefined &&
+			p.insertAfter === undefined &&
+			p.insertBefore === undefined
+		) {
 			throw new Error("Set `onto`, `insertAfter` or `insertBefore`.");
 		}
 		const args = ["rebase"];
-		for (const r of list(p[what as "source" | "revisions"])) args.push(what === "source" ? "-s" : "-r", r);
+		for (const r of list(p[what as "source" | "revisions"]))
+			args.push(what === "source" ? "-s" : "-r", r);
 		for (const r of list(p.onto)) args.push("-o", r);
 		for (const r of list(p.insertAfter)) args.push("-A", r);
 		for (const r of list(p.insertBefore)) args.push("-B", r);

@@ -16,15 +16,28 @@ export default defineTool({
 		manifestPath,
 	}),
 	async execute(_id, p, signal, _u, ctx) {
-		const args = ["metadata", "--format-version=1", ...(p.manifestPath ? ["--manifest-path", p.manifestPath] : [])];
+		const args = [
+			"metadata",
+			"--format-version=1",
+			...(p.manifestPath ? ["--manifest-path", p.manifestPath] : []),
+		];
 		const result = await run("cargo", args, { cwd: ctx.cwd, signal });
 		if (result.code !== 0) fail("cargo metadata", result);
 		const { packages } = JSON.parse(result.stdout) as {
 			packages: { name: string; version: string; manifest_path: string }[];
 		};
 		const normalized = p.crate.replace(/-/g, "_");
-		const found = packages.filter((pkg) => pkg.name.replace(/-/g, "_") === normalized);
-		if (found.length === 0) throw new Error(`${p.crate} is not in the dependency graph.`);
-		return text(found.map((pkg) => `${pkg.name} ${pkg.version}: ${dirname(pkg.manifest_path)}`).join("\n"));
+		const found = packages.filter(
+			(pkg) => pkg.name.replace(/-/g, "_") === normalized,
+		);
+		if (found.length === 0)
+			throw new Error(`${p.crate} is not in the dependency graph.`);
+		return text(
+			found
+				.map(
+					(pkg) => `${pkg.name} ${pkg.version}: ${dirname(pkg.manifest_path)}`,
+				)
+				.join("\n"),
+		);
 	},
 });

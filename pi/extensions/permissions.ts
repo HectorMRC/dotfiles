@@ -1,8 +1,20 @@
 import { realpathSync } from "node:fs";
 import { homedir } from "node:os";
-import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import {
+	basename,
+	dirname,
+	isAbsolute,
+	join,
+	relative,
+	resolve,
+	sep,
+} from "node:path";
 import { fileURLToPath } from "node:url";
-import type { ExtensionAPI, ExtensionContext, ThemeColor } from "@earendil-works/pi-coding-agent";
+import type {
+	ExtensionAPI,
+	ExtensionContext,
+	ThemeColor,
+} from "@earendil-works/pi-coding-agent";
 import { CACHE_DIR } from "./lib/cache-dir.ts";
 
 interface PathTool {
@@ -21,10 +33,16 @@ const PATH_TOOLS: Record<string, PathTool> = {
 	fd: { arg: "path", fallback: ".", inside: "allow" },
 	"copy-lines": { arg: "path", inside: "allow" },
 	...Object.fromEntries(
-		["jj-status", "jj-log", "jj-show", "jj-diff", "jj-workspace-list"].map((name) => [
-			name,
-			{ arg: "repository", fallback: ".", inside: "allow" } satisfies PathTool,
-		]),
+		["jj-status", "jj-log", "jj-show", "jj-diff", "jj-workspace-list"].map(
+			(name) => [
+				name,
+				{
+					arg: "repository",
+					fallback: ".",
+					inside: "allow",
+				} satisfies PathTool,
+			],
+		),
 	),
 	edit: { arg: "path", inside: "confirm", writes: true },
 	write: { arg: "path", inside: "confirm", writes: true },
@@ -68,12 +86,24 @@ function canonicalize(path: string): string {
 
 function isInside(root: string, path: string): boolean {
 	const rel = relative(root, path);
-	return rel === "" || (rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
+	return (
+		rel === "" ||
+		(rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel))
+	);
 }
 
-async function ask(ctx: ExtensionContext, color: ThemeColor, title: string, message: string, reason: string) {
+async function ask(
+	ctx: ExtensionContext,
+	color: ThemeColor,
+	title: string,
+	message: string,
+	reason: string,
+) {
 	if (!ctx.hasUI) {
-		return { block: true, reason: `${reason} (no UI available for confirmation)` };
+		return {
+			block: true,
+			reason: `${reason} (no UI available for confirmation)`,
+		};
 	}
 	if (ctx.mode === "tui") {
 		// Pi renders `${title}\n${message}` in accent; the title's color reset would drop it.
@@ -93,13 +123,17 @@ function describe(toolName: string, input: Record<string, unknown>): string {
 	const hidden = HIDDEN_ARGS[toolName] ?? [];
 	return Object.entries(input)
 		.filter(([key]) => !hidden.includes(key))
-		.map(([key, value]) => `${key}: ${typeof value === "string" ? value : JSON.stringify(value)}`)
+		.map(
+			([key, value]) =>
+				`${key}: ${typeof value === "string" ? value : JSON.stringify(value)}`,
+		)
 		.join("\n");
 }
 
 export default function (pi: ExtensionAPI) {
 	const isDeclaredReadOnly = (name: string) =>
-		pi.getAllTools().find((t) => t.name === name)?.annotations?.readOnlyHint === true;
+		pi.getAllTools().find((t) => t.name === name)?.annotations?.readOnlyHint ===
+		true;
 
 	pi.on("tool_call", async (event, ctx) => {
 		const input = event.input as Record<string, unknown>;
@@ -119,11 +153,20 @@ export default function (pi: ExtensionAPI) {
 		}
 
 		const raw = input[pathTool.arg];
-		const given = (Array.isArray(raw) ? raw : [raw]).filter((a): a is string => typeof a === "string" && a !== "");
-		const args = given.length > 0 ? given : pathTool.fallback !== undefined ? [pathTool.fallback] : [];
+		const given = (Array.isArray(raw) ? raw : [raw]).filter(
+			(a): a is string => typeof a === "string" && a !== "",
+		);
+		const args =
+			given.length > 0
+				? given
+				: pathTool.fallback !== undefined
+					? [pathTool.fallback]
+					: [];
 
 		const root = canonicalize(resolve(ctx.cwd));
-		const roots = pathTool.writes ? [root] : [root, ...READABLE_ROOTS.map(canonicalize)];
+		const roots = pathTool.writes
+			? [root]
+			: [root, ...READABLE_ROOTS.map(canonicalize)];
 		let confirmed = false;
 		for (const arg of args) {
 			const target = canonicalize(resolve(ctx.cwd, normalize(arg)));

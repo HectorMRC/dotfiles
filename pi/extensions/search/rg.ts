@@ -12,15 +12,28 @@ export default defineTool({
 		"Search file contents with ripgrep. Respects .gitignore by default. Read-only. Prefer fixedStrings=true for literal text.",
 	annotations: READ_ONLY,
 	parameters: Type.Object({
-		pattern: Type.String({ description: "Regex (Rust syntax), or literal text with fixedStrings" }),
+		pattern: Type.String({
+			description: "Regex (Rust syntax), or literal text with fixedStrings",
+		}),
 		path: stringOrList("Files or directories to search (default: .)"),
 		glob: stringOrList("Include globs like '*.ts'; prefix '!' to exclude"),
-		fixedStrings: Type.Optional(Type.Boolean({ description: "Treat pattern as literal text" })),
+		fixedStrings: Type.Optional(
+			Type.Boolean({ description: "Treat pattern as literal text" }),
+		),
 		ignoreCase: Type.Optional(Type.Boolean()),
-		context: Type.Optional(Type.Integer({ minimum: 0, description: "Lines of context around each match" })),
-		filesWithMatches: Type.Optional(Type.Boolean({ description: "Only list matching file paths" })),
+		context: Type.Optional(
+			Type.Integer({
+				minimum: 0,
+				description: "Lines of context around each match",
+			}),
+		),
+		filesWithMatches: Type.Optional(
+			Type.Boolean({ description: "Only list matching file paths" }),
+		),
 		hidden: Type.Optional(Type.Boolean({ description: "Search hidden files" })),
-		noIgnore: Type.Optional(Type.Boolean({ description: "Ignore .gitignore and other ignore files" })),
+		noIgnore: Type.Optional(
+			Type.Boolean({ description: "Ignore .gitignore and other ignore files" }),
+		),
 	}),
 	async execute(_id, p, signal, _onUpdate, ctx) {
 		const args = [

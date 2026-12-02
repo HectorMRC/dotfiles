@@ -10,9 +10,14 @@ export default defineTool({
 		"Split a revision in two. The changes in `filesets` go to a first revision described by `message`; the rest stay in a second revision on top that keeps the original description. With `parallel`, the two become siblings instead.",
 	parameters: Type.Object({
 		revision: Type.Optional(Type.String({ description: "Default: @" })),
-		filesets: Type.Array(Type.String(), { minItems: 1, description: "Filesets to move into the first revision" }),
+		filesets: Type.Array(Type.String(), {
+			minItems: 1,
+			description: "Filesets to move into the first revision",
+		}),
 		message: Type.String({ description: "Description of the first revision" }),
-		parallel: Type.Optional(Type.Boolean({ description: "Make the two revisions siblings" })),
+		parallel: Type.Optional(
+			Type.Boolean({ description: "Make the two revisions siblings" }),
+		),
 		repository,
 	}),
 	execute: (_id, p, signal, _u, ctx) => {

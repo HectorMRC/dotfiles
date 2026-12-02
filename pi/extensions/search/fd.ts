@@ -13,15 +13,30 @@ export default defineTool({
 	annotations: READ_ONLY,
 	parameters: Type.Object({
 		pattern: Type.Optional(
-			Type.String({ description: "Regex matched against the file name (default: everything)" }),
+			Type.String({
+				description:
+					"Regex matched against the file name (default: everything)",
+			}),
 		),
 		path: stringOrList("Directories to search (default: .)"),
-		glob: Type.Optional(Type.Boolean({ description: "Treat pattern as a glob, e.g. '*.nix'" })),
-		type: Type.Optional(Type.Union([Type.Literal("file"), Type.Literal("directory"), Type.Literal("symlink")])),
+		glob: Type.Optional(
+			Type.Boolean({ description: "Treat pattern as a glob, e.g. '*.nix'" }),
+		),
+		type: Type.Optional(
+			Type.Union([
+				Type.Literal("file"),
+				Type.Literal("directory"),
+				Type.Literal("symlink"),
+			]),
+		),
 		extension: stringOrList("Only these file extensions, without the dot"),
 		maxDepth: Type.Optional(Type.Integer({ minimum: 1 })),
-		hidden: Type.Optional(Type.Boolean({ description: "Include hidden files" })),
-		noIgnore: Type.Optional(Type.Boolean({ description: "Ignore .gitignore and other ignore files" })),
+		hidden: Type.Optional(
+			Type.Boolean({ description: "Include hidden files" }),
+		),
+		noIgnore: Type.Optional(
+			Type.Boolean({ description: "Ignore .gitignore and other ignore files" }),
+		),
 	}),
 	async execute(_id, p, signal, _onUpdate, ctx) {
 		const args = ["--color=never", "--max-results=1000"];

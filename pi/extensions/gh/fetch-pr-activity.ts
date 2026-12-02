@@ -36,12 +36,29 @@ export async function fetchPrActivity(
 	repo?: string,
 	signal?: AbortSignal,
 ): Promise<any> {
-	const view = ["pr", "view", ...(pr ? [pr] : []), ...(repo ? ["--repo", repo] : []), "--json", "url"];
+	const view = [
+		"pr",
+		"view",
+		...(pr ? [pr] : []),
+		...(repo ? ["--repo", repo] : []),
+		"--json",
+		"url",
+	];
 	const { url } = JSON.parse(await gh(view, ctx, signal)) as { url: string };
-	const [, owner, name, number] = url.match(/github\.com\/([^/]+)\/([^/]+)\/pull\/(\d+)/) ?? [];
+	const [, owner, name, number] =
+		url.match(/github\.com\/([^/]+)\/([^/]+)\/pull\/(\d+)/) ?? [];
 	if (!number) throw new Error(`Unexpected PR URL: ${url}`);
 
-	const args = ["api", "graphql", "-f", `query=${QUERY}`, "-F", `owner=${owner}`, "-F", `repo=${name}`];
+	const args = [
+		"api",
+		"graphql",
+		"-f",
+		`query=${QUERY}`,
+		"-F",
+		`owner=${owner}`,
+		"-F",
+		`repo=${name}`,
+	];
 	const raw = await gh([...args, "-F", `number=${number}`], ctx, signal);
 	return JSON.parse(raw).data.repository.pullRequest;
 }

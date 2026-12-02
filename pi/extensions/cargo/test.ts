@@ -8,8 +8,14 @@ export default defineTool({
 	description: "Run the test suite for a Rust crate or workspace.",
 	parameters: Type.Object({
 		...targetParams,
-		filter: Type.Optional(Type.String({ description: "Only run tests whose name contains this" })),
+		filter: Type.Optional(
+			Type.String({ description: "Only run tests whose name contains this" }),
+		),
 	}),
 	execute: (_id, p, signal, _u, ctx) =>
-		cargoBuild(["test", ...targetArgs(p), ...(p.filter ? ["--", p.filter] : [])], ctx, signal),
+		cargoBuild(
+			["test", ...targetArgs(p), ...(p.filter ? ["--", p.filter] : [])],
+			ctx,
+			signal,
+		),
 });

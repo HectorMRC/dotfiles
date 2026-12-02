@@ -39,7 +39,10 @@ function formatTokens(count: number): string {
 }
 
 // All branches, including compacted messages.
-function sessionTotals(ctx: ExtensionContext): { tokens: number; cost: number } {
+function sessionTotals(ctx: ExtensionContext): {
+	tokens: number;
+	cost: number;
+} {
 	let tokens = 0;
 	let cost = 0;
 	const add = (usage: UsageLike | undefined) => {
@@ -50,7 +53,8 @@ function sessionTotals(ctx: ExtensionContext): { tokens: number; cost: number } 
 	for (const entry of ctx.sessionManager.getEntries()) {
 		if (entry.type === "message") {
 			const message = entry.message as { role: string; usage?: UsageLike };
-			if (message.role === "assistant" || message.role === "toolResult") add(message.usage);
+			if (message.role === "assistant" || message.role === "toolResult")
+				add(message.usage);
 		} else if (entry.type === "compaction" || entry.type === "branch_summary") {
 			add((entry as { usage?: UsageLike }).usage);
 		}

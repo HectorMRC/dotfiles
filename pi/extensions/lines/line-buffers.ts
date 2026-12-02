@@ -15,7 +15,10 @@ export const bufferRangeParams = {
 	buffer: Type.String({ description: "Buffer name to store the lines under" }),
 };
 
-export function findBuffer(ctx: ExtensionToolContext, name: string): string[] | undefined {
+export function findBuffer(
+	ctx: ExtensionToolContext,
+	name: string,
+): string[] | undefined {
 	const branch = ctx.sessionManager.getBranch();
 	for (let i = branch.length - 1; i >= 0; i--) {
 		const entry = branch[i];
@@ -26,7 +29,12 @@ export function findBuffer(ctx: ExtensionToolContext, name: string): string[] | 
 			isError?: boolean;
 			details?: BufferDetails;
 		};
-		if (message.role !== "toolResult" || !BUFFER_TOOLS.has(message.toolName ?? "") || message.isError) continue;
+		if (
+			message.role !== "toolResult" ||
+			!BUFFER_TOOLS.has(message.toolName ?? "") ||
+			message.isError
+		)
+			continue;
 		if (message.details?.buffer === name) return message.details.lines;
 	}
 	return undefined;

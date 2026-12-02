@@ -11,7 +11,10 @@ export default defineTool({
 	description:
 		"Move or rename a file or directory. Works across filesystems; missing parent directories of the destination are created.",
 	annotations: { destructiveHint: true },
-	parameters: Type.Object({ source: Type.String(), destination: Type.String() }),
+	parameters: Type.Object({
+		source: Type.String(),
+		destination: Type.String(),
+	}),
 	async execute(_id, p, _signal, _u, ctx) {
 		const source = resolvePath(ctx.cwd, p.source);
 		const destination = resolvePath(ctx.cwd, p.destination);
@@ -20,7 +23,10 @@ export default defineTool({
 			await rename(source, destination);
 		} catch (err) {
 			if ((err as NodeJS.ErrnoException).code !== "EXDEV") throw err;
-			await cp(source, destination, { recursive: true, verbatimSymlinks: true });
+			await cp(source, destination, {
+				recursive: true,
+				verbatimSymlinks: true,
+			});
 			await rm(source, { recursive: true });
 		}
 		return text(`Moved ${p.source} to ${p.destination}.`);

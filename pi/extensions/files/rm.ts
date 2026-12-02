@@ -7,9 +7,13 @@ import { text } from "../lib/tool-result.ts";
 export default defineTool({
 	name: "rm",
 	label: "rm",
-	description: "Delete a file or directory (directories need `recursive: true`).",
+	description:
+		"Delete a file or directory (directories need `recursive: true`).",
 	annotations: { destructiveHint: true },
-	parameters: Type.Object({ path: Type.String(), recursive: Type.Optional(Type.Boolean()) }),
+	parameters: Type.Object({
+		path: Type.String(),
+		recursive: Type.Optional(Type.Boolean()),
+	}),
 	async execute(_id, p, _signal, _u, ctx) {
 		const path = resolvePath(ctx.cwd, p.path);
 		if ((await lstat(path)).isDirectory() && !p.recursive) {

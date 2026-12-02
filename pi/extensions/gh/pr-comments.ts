@@ -12,8 +12,17 @@ export default defineTool({
 		"Show a GitHub PR's review activity: metadata plus one timestamped timeline of submitted reviews, conversation comments, branch pushes/force-pushes and inline review threads (with diff context and replies), so it is clear what was addressed by later pushes.",
 	annotations: { readOnlyHint: true, openWorldHint: true },
 	parameters: Type.Object({
-		pr: Type.Optional(Type.String({ description: "PR number, URL or branch (default: the current branch's PR)" })),
-		repo: Type.Optional(Type.String({ description: "OWNER/REPO when not the current repository" })),
+		pr: Type.Optional(
+			Type.String({
+				description:
+					"PR number, URL or branch (default: the current branch's PR)",
+			}),
+		),
+		repo: Type.Optional(
+			Type.String({
+				description: "OWNER/REPO when not the current repository",
+			}),
+		),
 	}),
 	async execute(_id, p, signal, _u, ctx) {
 		const pr = await fetchPrActivity(ctx, p.pr, p.repo, signal);

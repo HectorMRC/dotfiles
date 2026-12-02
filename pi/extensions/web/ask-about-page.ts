@@ -32,8 +32,12 @@ export async function askAboutPage(
 		{ signal },
 	);
 	if (response.stopReason === "error") {
-		throw new Error(`Model call failed: ${response.errorMessage ?? "unknown error"}`);
+		throw new Error(
+			`Model call failed: ${response.errorMessage ?? "unknown error"}`,
+		);
 	}
-	const reply = response.content.flatMap((c) => (c.type === "text" ? [c.text] : [])).join("\n");
+	const reply = response.content
+		.flatMap((c) => (c.type === "text" ? [c.text] : []))
+		.join("\n");
 	return { reply, usage: response.usage };
 }

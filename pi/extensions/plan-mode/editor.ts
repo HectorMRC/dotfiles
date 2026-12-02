@@ -1,5 +1,13 @@
-import type { ExtensionContext, KeybindingsManager, Theme } from "@earendil-works/pi-coding-agent";
-import { type EditorTheme, type TUI, visibleWidth } from "@earendil-works/pi-tui";
+import type {
+	ExtensionContext,
+	KeybindingsManager,
+	Theme,
+} from "@earendil-works/pi-coding-agent";
+import {
+	type EditorTheme,
+	type TUI,
+	visibleWidth,
+} from "@earendil-works/pi-tui";
 import { PromptBoxEditor } from "../prompt-box/editor.ts";
 
 export type PlanEditorMode = "plan" | "executing" | "normal";
@@ -23,8 +31,16 @@ export class PlanModeEditor extends PromptBoxEditor {
 	// Not named `state`: the base Editor uses that field internally.
 	private readonly planState: PlanEditorState;
 
-	constructor(tui: TUI, theme: EditorTheme, keybindings: KeybindingsManager, state: PlanEditorState) {
-		super(tui, theme, keybindings, { embedWorkingStatus: true, ctx: () => state.ctx() });
+	constructor(
+		tui: TUI,
+		theme: EditorTheme,
+		keybindings: KeybindingsManager,
+		state: PlanEditorState,
+	) {
+		super(tui, theme, keybindings, {
+			embedWorkingStatus: true,
+			ctx: () => state.ctx(),
+		});
 		this.planState = state;
 
 		// pi reassigns `borderColor`; keep the warning color while in plan mode.
@@ -33,7 +49,8 @@ export class PlanModeEditor extends PromptBoxEditor {
 		Object.defineProperty(this, "borderColor", {
 			configurable: true,
 			enumerable: true,
-			get: (): ColorFn => (this.planState.mode() === "plan" ? warning : baseColor),
+			get: (): ColorFn =>
+				this.planState.mode() === "plan" ? warning : baseColor,
 			set: (fn: ColorFn) => {
 				baseColor = fn;
 			},
@@ -41,7 +58,9 @@ export class PlanModeEditor extends PromptBoxEditor {
 	}
 
 	protected override promptColor(text: string): string {
-		return this.planState.mode() === "plan" ? this.planState.theme().fg("warning", text) : super.promptColor(text);
+		return this.planState.mode() === "plan"
+			? this.planState.theme().fg("warning", text)
+			: super.promptColor(text);
 	}
 
 	refresh(): void {
@@ -52,7 +71,10 @@ export class PlanModeEditor extends PromptBoxEditor {
 		const theme = this.planState.theme();
 		switch (this.planState.mode()) {
 			case "plan":
-				return [theme.fg("warning", theme.bold(" Plan mode")), theme.fg("warning", theme.bold("⏸ PLAN"))];
+				return [
+					theme.fg("warning", theme.bold(" Plan mode")),
+					theme.fg("warning", theme.bold("⏸ PLAN")),
+				];
 			case "executing": {
 				const { current, total } = this.planState.progress();
 				return [theme.fg("accent", `📋 ${current}/${total}`)];
@@ -62,14 +84,20 @@ export class PlanModeEditor extends PromptBoxEditor {
 		}
 	}
 
-	protected override renderTopBorder(width: number, hiddenLineCount: number): string {
+	protected override renderTopBorder(
+		width: number,
+		hiddenLineCount: number,
+	): string {
 		const labels = this.labels();
-		if (labels.length === 0 || width <= 0) return super.renderTopBorder(width, hiddenLineCount);
+		if (labels.length === 0 || width <= 0)
+			return super.renderTopBorder(width, hiddenLineCount);
 
 		const border = this.borderColor;
-		const indicator = (this as unknown as { workingStatusIndicator?: BorderStatusIndicator })
-			.workingStatusIndicator;
-		const overflow = hiddenLineCount > 0 ? ` ↑ ${hiddenLineCount} more ` : undefined;
+		const indicator = (
+			this as unknown as { workingStatusIndicator?: BorderStatusIndicator }
+		).workingStatusIndicator;
+		const overflow =
+			hiddenLineCount > 0 ? ` ↑ ${hiddenLineCount} more ` : undefined;
 
 		for (const label of labels) {
 			const labelWidth = visibleWidth(label);
@@ -85,7 +113,8 @@ export class PlanModeEditor extends PromptBoxEditor {
 				const room = width - leftWidth - 4 - 2;
 				if (room > 0) {
 					let status = indicator.renderInBorder(room);
-					if (visibleWidth(status) > room) status = indicator.renderSpinnerInBorder(room);
+					if (visibleWidth(status) > room)
+						status = indicator.renderSpinnerInBorder(room);
 					const statusWidth = visibleWidth(status);
 					if (statusWidth > 0 && statusWidth <= room) {
 						left += border(" ── ") + status;
@@ -100,9 +129,16 @@ export class PlanModeEditor extends PromptBoxEditor {
 				const overflowWidth = visibleWidth(overflow);
 				if (overflowWidth + 2 <= rest) {
 					// Centered when it fits.
-					const centered = Math.floor((width - overflowWidth) / 2) - (leftWidth + 1);
-					const before = Math.max(1, Math.min(centered, rest - overflowWidth - 1));
-					tail = "─".repeat(before) + overflow + "─".repeat(rest - before - overflowWidth);
+					const centered =
+						Math.floor((width - overflowWidth) / 2) - (leftWidth + 1);
+					const before = Math.max(
+						1,
+						Math.min(centered, rest - overflowWidth - 1),
+					);
+					tail =
+						"─".repeat(before) +
+						overflow +
+						"─".repeat(rest - before - overflowWidth);
 				}
 			}
 			return left + border(` ${tail}`);

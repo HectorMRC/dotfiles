@@ -27,7 +27,10 @@ function timelineEvents(pr: any): Event[] {
 				});
 				break;
 			case "IssueComment":
-				events.push({ at: n.createdAt, text: `comment by ${who(n.author)}\n${indent(n.body)}` });
+				events.push({
+					at: n.createdAt,
+					text: `comment by ${who(n.author)}\n${indent(n.body)}`,
+				});
 				break;
 			case "PullRequestCommit":
 				events.push({
@@ -52,7 +55,10 @@ function reviewThreadEvents(pr: any): Event[] {
 	for (const t of pr.reviewThreads.nodes) {
 		const [first, ...replies] = t.comments.nodes;
 		if (!first) continue;
-		const status = [t.isResolved ? "resolved" : "unresolved", t.isOutdated ? "outdated" : ""]
+		const status = [
+			t.isResolved ? "resolved" : "unresolved",
+			t.isOutdated ? "outdated" : "",
+		]
 			.filter(Boolean)
 			.join(", ");
 		const hunk = (first.diffHunk as string).split("\n").slice(-6).join("\n");
@@ -62,7 +68,10 @@ function reviewThreadEvents(pr: any): Event[] {
 			`    ${who(first.author)}:`,
 			indent(first.body, "      "),
 			...replies.map((r: { author: Login; body: string; createdAt: string }) =>
-				[`    reply by ${who(r.author)} at ${r.createdAt}:`, indent(r.body, "      ")].join("\n"),
+				[
+					`    reply by ${who(r.author)} at ${r.createdAt}:`,
+					indent(r.body, "      "),
+				].join("\n"),
 			),
 		];
 		events.push({ at: first.createdAt, text: lines.join("\n") });
@@ -72,7 +81,9 @@ function reviewThreadEvents(pr: any): Event[] {
 
 // biome-ignore lint/suspicious/noExplicitAny: raw GraphQL response
 export function formatPrTimeline(pr: any): string {
-	const events = [...timelineEvents(pr), ...reviewThreadEvents(pr)].sort((a, b) => a.at.localeCompare(b.at));
+	const events = [...timelineEvents(pr), ...reviewThreadEvents(pr)].sort(
+		(a, b) => a.at.localeCompare(b.at),
+	);
 	const header = [
 		`#${pr.number} ${pr.title}`,
 		pr.url,

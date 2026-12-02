@@ -7,13 +7,20 @@ export interface TodoItem {
 }
 
 // Matches "**Title**: description", "Title: description" and "Title - description".
-const TITLE_PATTERNS = [/^\*\*([^*]+)\*\*[:.]?\s+(.+)$/, /^([^:]{1,80}?):\s+(.+)$/, /^(.{1,80}?)\s+[-–—]\s+(.+)$/];
+const TITLE_PATTERNS = [
+	/^\*\*([^*]+)\*\*[:.]?\s+(.+)$/,
+	/^([^:]{1,80}?):\s+(.+)$/,
+	/^(.{1,80}?)\s+[-–—]\s+(.+)$/,
+];
 
 function splitTitle(text: string): { title: string; description?: string } {
 	for (const pattern of TITLE_PATTERNS) {
 		const match = text.match(pattern);
 		if (match?.[1] && match[2]) {
-			return { title: cleanStepText(match[1]), description: cleanStepText(match[2]) };
+			return {
+				title: cleanStepText(match[1]),
+				description: cleanStepText(match[2]),
+			};
 		}
 	}
 	return { title: cleanStepText(text) };
@@ -37,7 +44,9 @@ export function extractTodoItems(message: string): TodoItem[] {
 	const headerMatch = message.match(/\*{0,2}Plan:\*{0,2}\s*\n/i);
 	if (!headerMatch) return items;
 
-	const planSection = message.slice(message.indexOf(headerMatch[0]) + headerMatch[0].length);
+	const planSection = message.slice(
+		message.indexOf(headerMatch[0]) + headerMatch[0].length,
+	);
 	// Unindented only: indented numbers are sub-steps of the previous step.
 	const numberedPattern = /^(\d+)[.)]\s+(.+)/;
 
@@ -53,10 +62,20 @@ export function extractTodoItems(message: string): TodoItem[] {
 		listStarted = true;
 		const text = match[2].trim();
 		const start = text.replace(/^\*+/, "");
-		if (start.length > 5 && !start.startsWith("`") && !start.startsWith("/") && !start.startsWith("-")) {
+		if (
+			start.length > 5 &&
+			!start.startsWith("`") &&
+			!start.startsWith("/") &&
+			!start.startsWith("-")
+		) {
 			const cleaned = cleanStepText(text);
 			if (cleaned.length > 3) {
-				items.push({ step: items.length + 1, text: cleaned, ...splitTitle(text), completed: false });
+				items.push({
+					step: items.length + 1,
+					text: cleaned,
+					...splitTitle(text),
+					completed: false,
+				});
 			}
 		}
 	}

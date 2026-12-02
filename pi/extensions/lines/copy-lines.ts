@@ -15,6 +15,9 @@ export default defineTool({
 	async execute(_id, p, _signal, _u, ctx) {
 		const { lines } = await load(resolvePath(ctx.cwd, p.path));
 		const copied = range(lines, p.start, p.end);
-		return text(`Copied ${copied.length} lines into buffer "${p.buffer}".`, { buffer: p.buffer, lines: copied });
+		return text(`Copied ${copied.length} lines into buffer "${p.buffer}".`, {
+			buffer: p.buffer,
+			lines: copied,
+		});
 	},
 });

@@ -7,11 +7,16 @@ import { repository, repositoryPath } from "./params.ts";
 export default defineTool({
 	name: "jj-log",
 	label: "jj log",
-	description: "Show recent jj commits. Defaults to the last 20 entries of the current stack (`trunk()..@`).",
+	description:
+		"Show recent jj commits. Defaults to the last 20 entries of the current stack (`trunk()..@`).",
 	annotations: READ_ONLY,
 	parameters: Type.Object({
-		revisions: Type.Optional(Type.String({ description: "Revset (default: trunk()..@)" })),
-		limit: Type.Optional(Type.Integer({ minimum: 1, description: "Max entries (default 20)" })),
+		revisions: Type.Optional(
+			Type.String({ description: "Revset (default: trunk()..@)" }),
+		),
+		limit: Type.Optional(
+			Type.Integer({ minimum: 1, description: "Max entries (default 20)" }),
+		),
 		repository,
 	}),
 	execute: (_id, p, signal, _u, ctx) =>

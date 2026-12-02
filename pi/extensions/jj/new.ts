@@ -12,9 +12,15 @@ export default defineTool({
 	parameters: Type.Object({
 		parents: revisions("Parent revisions (default: @). Several make a merge"),
 		message: Type.Optional(Type.String()),
-		noEdit: Type.Optional(Type.Boolean({ description: "Create the change without moving @ to it" })),
-		insertAfter: revisions("Insert after these revisions instead of using parents"),
-		insertBefore: revisions("Insert before these revisions instead of using parents"),
+		noEdit: Type.Optional(
+			Type.Boolean({ description: "Create the change without moving @ to it" }),
+		),
+		insertAfter: revisions(
+			"Insert after these revisions instead of using parents",
+		),
+		insertBefore: revisions(
+			"Insert before these revisions instead of using parents",
+		),
 		repository,
 	}),
 	execute: (_id, p, signal, _u, ctx) => {

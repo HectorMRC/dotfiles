@@ -13,7 +13,12 @@ import {
 	type ExtensionContext,
 	type KeybindingsManager,
 } from "@earendil-works/pi-coding-agent";
-import type { EditorTheme, TUI, TuiMouseEvent, TuiMouseEventResult } from "@earendil-works/pi-tui";
+import type {
+	EditorTheme,
+	TUI,
+	TuiMouseEvent,
+	TuiMouseEventResult,
+} from "@earendil-works/pi-tui";
 import { buildStatusLine } from "./status.ts";
 
 /** Nerd Font glyph. */
@@ -23,14 +28,20 @@ const PROMPT_PADDING = 3;
 /** Status line + blank line, inserted below the top border. */
 const STATUS_ROWS = 2;
 
-export interface PromptBoxOptions extends Omit<CustomEditorOptions, "paddingX"> {
+export interface PromptBoxOptions
+	extends Omit<CustomEditorOptions, "paddingX"> {
 	ctx: () => ExtensionContext;
 }
 
 export class PromptBoxEditor extends CustomEditor {
 	protected readonly getCtx: () => ExtensionContext;
 
-	constructor(tui: TUI, theme: EditorTheme, keybindings: KeybindingsManager, options: PromptBoxOptions) {
+	constructor(
+		tui: TUI,
+		theme: EditorTheme,
+		keybindings: KeybindingsManager,
+		options: PromptBoxOptions,
+	) {
 		const { ctx, ...rest } = options;
 		super(tui, theme, keybindings, { ...rest, paddingX: PROMPT_PADDING });
 		this.getCtx = ctx;
@@ -50,9 +61,14 @@ export class PromptBoxEditor extends CustomEditor {
 		if (lines.length < 2 || width < PROMPT_PADDING + 2) return lines;
 
 		// Only when not scrolled past the first input line.
-		const scrollOffset = (this as unknown as { scrollOffset?: number }).scrollOffset ?? 0;
+		const scrollOffset =
+			(this as unknown as { scrollOffset?: number }).scrollOffset ?? 0;
 		const first = lines[1];
-		if (scrollOffset === 0 && first !== undefined && first.startsWith(" ".repeat(PROMPT_PADDING))) {
+		if (
+			scrollOffset === 0 &&
+			first !== undefined &&
+			first.startsWith(" ".repeat(PROMPT_PADDING))
+		) {
 			lines[1] = ` ${this.promptColor(PROMPT_SYMBOL)} ${first.slice(PROMPT_PADDING)}`;
 		}
 
@@ -62,7 +78,9 @@ export class PromptBoxEditor extends CustomEditor {
 
 	override handleMouse(event: TuiMouseEvent): TuiMouseEventResult | undefined {
 		if (event.y >= 1 && event.y < 1 + STATUS_ROWS) {
-			return event.type === "click" ? { handled: true, focus: true } : undefined;
+			return event.type === "click"
+				? { handled: true, focus: true }
+				: undefined;
 		}
 		const y = event.y >= 1 + STATUS_ROWS ? event.y - STATUS_ROWS : event.y;
 		return super.handleMouse({ ...event, y });
