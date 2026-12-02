@@ -17,6 +17,10 @@ Write one sentence per line.
 
 Mandatory:
 
-- Keep them as brief as possible.
-- Never leak implementation details into API docs, public or private.
+- Keep them as brief as possible, straight to the point, yet descriptive.
+- Public API docs hold only what clients must know to use the API.
+    Never leak implementation details into them.
+- Internal docs must not repeat what the code already says.
+    Document only what is not obvious or details that really matter.
+- Never explain implementation details, design decisions or rationale in docs or comments unless crucial, which is rare.
 - Add an in-code comment if, and only if, the code is not descriptive enough on its own and cannot be refactored to make it clear.
