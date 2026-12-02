@@ -2,7 +2,7 @@ import { defineTool } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 import { jjWithLog } from "../lib/jj/run.ts";
 import { exactlyOne, list } from "../lib/tool-params.ts";
-import { revisions } from "./revision-params.ts";
+import { repository, repositoryPath, revisions } from "./params.ts";
 
 export default defineTool({
 	name: "jj-rebase",
@@ -15,6 +15,7 @@ export default defineTool({
 		onto: revisions("New parents"),
 		insertAfter: revisions("Insert after these revisions"),
 		insertBefore: revisions("Insert before these revisions"),
+		repository,
 	}),
 	execute: (_id, p, signal, _u, ctx) => {
 		const what = exactlyOne(p, ["source", "revisions"]);
@@ -26,6 +27,6 @@ export default defineTool({
 		for (const r of list(p.onto)) args.push("-o", r);
 		for (const r of list(p.insertAfter)) args.push("-A", r);
 		for (const r of list(p.insertBefore)) args.push("-B", r);
-		return jjWithLog(args, ctx.cwd, signal);
+		return jjWithLog(args, repositoryPath(ctx.cwd, p.repository), signal);
 	},
 });

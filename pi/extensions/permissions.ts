@@ -20,6 +20,12 @@ const PATH_TOOLS: Record<string, PathTool> = {
 	rg: { arg: "path", fallback: ".", inside: "allow" },
 	fd: { arg: "path", fallback: ".", inside: "allow" },
 	"copy-lines": { arg: "path", inside: "allow" },
+	...Object.fromEntries(
+		["jj-status", "jj-log", "jj-show", "jj-diff", "jj-workspace-list"].map((name) => [
+			name,
+			{ arg: "repository", fallback: ".", inside: "allow" } satisfies PathTool,
+		]),
+	),
 	edit: { arg: "path", inside: "confirm", writes: true },
 	write: { arg: "path", inside: "confirm", writes: true },
 };

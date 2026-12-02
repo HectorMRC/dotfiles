@@ -10,8 +10,8 @@ export async function workspaceRoot(cwd: string, signal?: AbortSignal): Promise<
 	return realpath(await jjOutput(["workspace", "root"], cwd, signal));
 }
 
-// A secondary workspace's `.jj/repo` is a file holding the path of the main `.jj/repo` directory.
-export async function mainRoot(cwd: string, signal?: AbortSignal): Promise<string> {
+// A secondary workspace's `.jj/repo` is a file holding the path of the default workspace's `.jj/repo` directory.
+export async function defaultWorkspaceRoot(cwd: string, signal?: AbortSignal): Promise<string> {
 	const root = await workspaceRoot(cwd, signal);
 	const repo = join(root, ".jj", "repo");
 	if ((await stat(repo)).isDirectory()) return root;
@@ -19,21 +19,31 @@ export async function mainRoot(cwd: string, signal?: AbortSignal): Promise<strin
 	return realpath(dirname(dirname(target)));
 }
 
-export function pathFor(main: string, name: string): string {
-	if (name === DEFAULT_WORKSPACE) return main;
+export function pathFor(defaultRoot: string, name: string): string {
+	if (name === DEFAULT_WORKSPACE) return defaultRoot;
 	if (!NAME.test(name)) throw new Error(`Invalid workspace name "${name}": use letters, digits, ".", "_" or "-".`);
-	return join(dirname(main), `${basename(main)}.workspaces`, name);
+	return join(dirname(defaultRoot), `${basename(defaultRoot)}.workspaces`, name);
 }
 
 export async function workspacePath(cwd: string, name: string, signal?: AbortSignal): Promise<string> {
-	return pathFor(await mainRoot(cwd, signal), name);
+	return pathFor(await defaultWorkspaceRoot(cwd, signal), name);
 }
 
-// Path of an existing workspace other than the current one.
-export async function otherWorkspace(cwd: string, name: string, signal?: AbortSignal): Promise<string> {
-	const path = await workspacePath(cwd, name, signal);
+// Undefined outside a jj workspace.
+export async function currentWorkspaceRoot(cwd: string, signal?: AbortSignal): Promise<string | undefined> {
+	return workspaceRoot(cwd, signal).catch(() => undefined);
+}
+
+// Path of an existing workspace of `repository` other than the current one.
+export async function otherWorkspace(
+	repository: string,
+	cwd: string,
+	name: string,
+	signal?: AbortSignal,
+): Promise<string> {
+	const path = await workspacePath(repository, name, signal);
 	if (!(await exists(path))) throw new Error(`Workspace "${name}" does not exist at ${path}.`);
-	if (path === (await workspaceRoot(cwd, signal))) throw new Error(`Already in workspace "${name}".`);
+	if (path === (await currentWorkspaceRoot(cwd, signal))) throw new Error(`Already in workspace "${name}".`);
 	return path;
 }
 

@@ -1,6 +1,6 @@
 import { mkdir, rm } from "node:fs/promises";
 import { dirname } from "node:path";
-import { DEFAULT_WORKSPACE, exists, workspacePath, workspaceRoot } from "./paths.ts";
+import { currentWorkspaceRoot, DEFAULT_WORKSPACE, exists, workspacePath } from "./paths.ts";
 import { jj, jjOutput } from "./run.ts";
 
 export async function addWorkspace(cwd: string, name: string, revision = "trunk()", signal?: AbortSignal) {
@@ -15,10 +15,17 @@ export async function refreshWorkspace(path: string, signal?: AbortSignal): Prom
 	await jjOutput(["status"], path, signal);
 }
 
-export async function forgetWorkspace(cwd: string, name: string, force = false, signal?: AbortSignal) {
+// Forgets a workspace of `repository`, refusing the current one.
+export async function forgetWorkspace(
+	repository: string,
+	cwd: string,
+	name: string,
+	force = false,
+	signal?: AbortSignal,
+) {
 	if (name === DEFAULT_WORKSPACE) throw new Error(`Refusing to forget the "${DEFAULT_WORKSPACE}" workspace.`);
-	const path = await workspacePath(cwd, name, signal);
-	if (path === (await workspaceRoot(cwd, signal))) {
+	const path = await workspacePath(repository, name, signal);
+	if (path === (await currentWorkspaceRoot(cwd, signal))) {
 		throw new Error(`This session is in "${name}"; switch to another workspace first.`);
 	}
 
@@ -27,7 +34,7 @@ export async function forgetWorkspace(cwd: string, name: string, force = false, 
 		await refreshWorkspace(path, signal);
 		const revset = `(trunk()..${name}@) ~ empty() ~ ::(bookmarks() | remote_bookmarks())`;
 		const template = 'change_id.short() ++ " " ++ description.first_line() ++ "\\n"';
-		const unsaved = await jjOutput(["log", "--no-graph", "-r", revset, "-T", template], cwd, signal);
+		const unsaved = await jjOutput(["log", "--no-graph", "-r", revset, "-T", template], repository, signal);
 		if (unsaved) {
 			throw new Error(
 				`Workspace "${name}" has changes no bookmark points to:\n${unsaved}\nSet a bookmark or pass \`force\`.`,
@@ -35,7 +42,7 @@ export async function forgetWorkspace(cwd: string, name: string, force = false, 
 		}
 	}
 
-	await jjOutput(["workspace", "forget", name], cwd, signal);
+	await jjOutput(["workspace", "forget", name], repository, signal);
 	if (present) await rm(path, { recursive: true, force: true });
 	return { path, deleted: present };
 }
