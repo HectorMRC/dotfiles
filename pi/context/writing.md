@@ -13,6 +13,11 @@ Mandatory for any text that supports Markdown, such as `.md` files, doc comments
 
 Write one sentence per line.
 
+## Naming
+
+- Use the standard, widely known name for a concept whenever one exists, so its meaning is immediate.
+- When working with a third-party tool or library, use the names and terms from its docs instead.
+
 ## Code documentation and comments
 
 Mandatory:
