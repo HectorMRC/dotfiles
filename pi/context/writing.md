@@ -17,6 +17,7 @@ Write one sentence per line.
 
 - Use the standard, widely known name for a concept whenever one exists, so its meaning is immediate.
 - When working with a third-party tool or library, use the names and terms from its docs instead.
+- Never use single-letter or cryptic abbreviations for variables; pick descriptive names, reusing the ones already used for the same value elsewhere in the codebase.
 
 ## Code documentation and comments
 
