@@ -8,6 +8,7 @@ let
     error
     surface
     foreground
+    foreground-disabled
     ;
 in
 {
@@ -51,6 +52,28 @@ in
       clear-screen-bottom() { zle -I; clear }
       zle -N clear-screen clear-screen-bottom
       prompt-to-bottom
+
+      # Collapse submitted prompts into a minimal one.
+      zle-line-init() {
+        emulate -L zsh
+        [[ $CONTEXT == start ]] || return 0
+        while true; do
+          zle .recursive-edit
+          local -i ret=$?
+          # Ctrl+D on an empty line exits the shell.
+          [[ $ret == 0 && $KEYS == $'\4' ]] || break
+          [[ -o ignore_eof ]] || exit 0
+        done
+        local saved_prompt=$PROMPT saved_rprompt=$RPROMPT
+        PROMPT=$'\n'" %F{${foreground-disabled}}%n''${SSH_CLIENT:+@%m} › %(4~|…/%3~|%~)%f"$'\n %F{${foreground}}\uf4b5%f '
+        RPROMPT=""
+        zle .reset-prompt
+        PROMPT=$saved_prompt
+        RPROMPT=$saved_rprompt
+        if (( ret )); then zle .send-break; else zle .accept-line; fi
+        return ret
+      }
+      zle -N zle-line-init
     '';
   };
 }
