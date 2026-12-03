@@ -30,3 +30,5 @@ Mandatory:
     Document only what is not obvious or details that really matter.
 - Never explain implementation details, design decisions or rationale in docs or comments unless crucial, which is rare.
 - Add an in-code comment if, and only if, the code is not descriptive enough on its own and cannot be refactored to make it clear.
+- Tell documentation apart from notes for developers.
+    Use the language's doc comment format only for what belongs in the documentation; write developer-only notes as regular comments.
