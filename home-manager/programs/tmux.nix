@@ -35,8 +35,8 @@ in
       set -g window-status-style "none"
       set -g window-status-current-style "none"
       set -g window-status-last-style "none"
-      set -g window-status-format "#[bg=default,fg=${border}]#[bg=${border},fg=${foreground}]#I #[bg=${surface},fg=${foreground-muted}] #W#[bg=default,fg=${surface}]#[default]"
-      set -g window-status-current-format "#[bg=default,fg=${accent}]#[bg=${accent},fg=${sunken},bold]#I #[bg=${surface},fg=${foreground},nobold] #W#[bg=default,fg=${surface}]#[default]"
+      set -g window-status-format "#[bg=default,fg=${border}]\uE0B6#[bg=${border},fg=${foreground}]#I#[bg=${surface},fg=${border}]\uE0B4#[fg=${foreground-muted}] #W#[bg=default,fg=${surface}]\uE0B4#[default]"
+      set -g window-status-current-format "#[bg=default,fg=${accent}]\uE0B6#[bg=${accent},fg=${sunken},bold]#I#[bg=${surface},fg=${accent},nobold]\uE0B4#[fg=${foreground}] #W#[bg=default,fg=${surface}]\uE0B4#[default]"
 
       set -g extended-keys on
       set -g extended-keys-format csi-u
