@@ -28,5 +28,5 @@ All paths are relative to `~/git/hectormrc/dotfiles`.
 - Always ask first: show the proposed change, the file and whether it extends or creates something.
     Write nothing until the user approves.
 - Commit every learning update on its own, touching only those files, with a Conventional Commits title.
-    If the working directory is the dotfiles repo, use `jj-commit` with `filesets`; otherwise ask the user to commit.
+    Use `jj-commit` with `filesets`, setting `repository` to `~/git/hectormrc/dotfiles` when it is not the working directory.
 - Tell the user it takes effect after a home-manager switch.
