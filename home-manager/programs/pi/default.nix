@@ -140,6 +140,7 @@ in
 
   config.pi = {
     skills = [
+      (skills + "/address-pr-review")
       (skills + "/backend-architecture")
       (skills + "/code-review")
       (skills + "/nix-flake")
