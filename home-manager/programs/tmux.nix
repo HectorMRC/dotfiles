@@ -25,8 +25,6 @@ in
       bind '"' split-window -v -c "#{pane_current_path}"
       bind % split-window -h -c "#{pane_current_path}"
 
-      set -g status 2
-      run 'tmux set -gu status-format; tmux set -g status-format[1] "$(tmux show -gv status-format[0])"; tmux set -g status-format[0] ""'
       set -g status-style "bg=default"
       set -g status-left ""
       set -g status-right ""
