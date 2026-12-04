@@ -1,6 +1,7 @@
 { config, ... }:
 let
   inherit (config.palette.colors)
+    primary
     accent
     surface
     border
@@ -10,6 +11,9 @@ let
     warning
     info
     ;
+
+  # `##` escapes `#` inside a format conditional.
+  onBell = ringing: normal: "#{?window_bell_flag,#${ringing},#${normal}}";
 in
 {
   programs.tmux = {
@@ -33,8 +37,9 @@ in
       set -g window-status-style "none"
       set -g window-status-current-style "none"
       set -g window-status-last-style "none"
-      set -g window-status-format "#[bg=default,fg=${border}]\uE0B6#[bg=${border},fg=${foreground}]#I#[bg=${surface},fg=${border}]\uE0B4#[fg=${foreground-muted}] #W#[bg=default,fg=${surface}]\uE0B4#[default]"
-      set -g window-status-current-format "#[bg=default,fg=${accent}]\uE0B6#[bg=${accent},fg=${sunken},bold]#I#[bg=${surface},fg=${accent},nobold]\uE0B4#[fg=${foreground}] #W#[bg=default,fg=${surface}]\uE0B4#[default]"
+      set -g window-status-bell-style "none"
+      set -g window-status-format "#[bg=default,fg=${onBell primary border}]\uE0B6#[bg=${onBell primary border},fg=${foreground}]#I#[bg=${surface},fg=${onBell primary border}]\uE0B4#[fg=${foreground-muted}] #W#[bg=default,fg=${surface}]\uE0B4#[default]"
+      set -g window-status-current-format "#[bg=default,fg=${onBell primary accent}]\uE0B6#[bg=${onBell primary accent},fg=${sunken},bold]#I#[bg=${surface},fg=${onBell primary accent},nobold]\uE0B4#[fg=${foreground}] #W#[bg=default,fg=${surface}]\uE0B4#[default]"
 
       set -g extended-keys on
       set -g extended-keys-format csi-u
