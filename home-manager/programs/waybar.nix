@@ -114,15 +114,15 @@ in
         backlight = {
           format = "{icon}";
           format-icons = [
-            "<span size='14pt'></span>"
-            "<span size='14pt'></span>"
-            "<span size='14pt'></span>"
-            "<span size='14pt'></span>"
-            "<span size='14pt'></span>"
-            "<span size='14pt'></span>"
-            "<span size='14pt'></span>"
-            "<span size='14pt'></span>"
-            "<span size='14pt'></span>"
+            "<span size='12pt'></span>"
+            "<span size='12pt'></span>"
+            "<span size='12pt'></span>"
+            "<span size='12pt'></span>"
+            "<span size='12pt'></span>"
+            "<span size='12pt'></span>"
+            "<span size='12pt'></span>"
+            "<span size='12pt'></span>"
+            "<span size='12pt'></span>"
           ];
 
           tooltip = true;
@@ -151,21 +151,21 @@ in
 
           format = "{icon}";
           format-icons = [
-            "<span size='14pt'>󰁺</span>"
-            "<span size='14pt'>󰁻</span>"
-            "<span size='14pt'>󰁼</span>"
-            "<span size='14pt'>󰁽</span>"
-            "<span size='14pt'>󰁾</span>"
-            "<span size='14pt'>󰁿</span>"
-            "<span size='14pt'>󰂀</span>"
-            "<span size='14pt'>󰂁</span>"
-            "<span size='14pt'>󰂂</span>"
-            "<span size='14pt'>󰁹</span>"
+            "<span size='12pt'>󰁺</span>"
+            "<span size='12pt'>󰁻</span>"
+            "<span size='12pt'>󰁼</span>"
+            "<span size='12pt'>󰁽</span>"
+            "<span size='12pt'>󰁾</span>"
+            "<span size='12pt'>󰁿</span>"
+            "<span size='12pt'>󰂀</span>"
+            "<span size='12pt'>󰂁</span>"
+            "<span size='12pt'>󰂂</span>"
+            "<span size='12pt'>󰁹</span>"
           ];
 
-          format-charging = "<span size='14pt'>󰂄</span>";
-          format-plugged = "<span size='14pt'>󰚥</span>";
-          format-critical = "<span size='14pt'>󰂃</span>";
+          format-charging = "<span size='12pt'>󰂄</span>";
+          format-plugged = "<span size='12pt'>󰚥</span>";
+          format-critical = "<span size='12pt'>󰂃</span>";
 
           tooltip = true;
           tooltip-format = "Charge: {capacity}%";
@@ -175,11 +175,11 @@ in
         bluetooth = {
           interval = 5;
 
-          format-on = "<span size='14pt'>󰂯</span>";
-          format-off = "<span size='14pt'>󰂲</span>";
-          format-disabled = "<span size='14pt'>󰂲</span>";
-          format-connected = "<span size='14pt'>󰂱</span>";
-          format-no-controller = "span size='14pt'>󰂯</span>";
+          format-on = "<span size='12pt'>󰂯</span>";
+          format-off = "<span size='12pt'>󰂲</span>";
+          format-disabled = "<span size='12pt'>󰂲</span>";
+          format-connected = "<span size='12pt'>󰂱</span>";
+          format-no-controller = "<span size='12pt'>󰂯</span>";
 
           tooltip = true;
           tooltip-format = "{device_enumerate}";
@@ -232,15 +232,15 @@ in
         network = {
           format-icons = {
             wifi = [
-              "<span size='12pt'>󰤯</span>"
-              "<span size='12pt'>󰤟</span>"
-              "<span size='12pt'>󰤢</span>"
-              "<span size='12pt'>󰤥</span>"
-              "<span size='12pt'>󰤨</span>"
+              "<span size='10pt'>󰤯</span>"
+              "<span size='10pt'>󰤟</span>"
+              "<span size='10pt'>󰤢</span>"
+              "<span size='10pt'>󰤥</span>"
+              "<span size='10pt'>󰤨</span>"
             ];
-            ethernet = "<span size='12pt'>󰈀</span>";
-            disabled = "<span size='12pt'>󰤭</span>";
-            disconnected = "<span size='12pt'>󰤩</span>";
+            ethernet = "<span size='10pt'>󰈀</span>";
+            disabled = "<span size='10pt'>󰤭</span>";
+            disconnected = "<span size='10pt'>󰤩</span>";
           };
 
           format-wifi = "{icon}";
@@ -276,8 +276,8 @@ in
 
         "pulseaudio#input" = {
           format = "{format_source}";
-          format-source = "<span size='14pt'>󰍬</span>";
-          format-source-muted = "<span size='14pt'>󰍭</span>";
+          format-source = "<span size='12pt'>󰍬</span>";
+          format-source-muted = "<span size='12pt'>󰍭</span>";
 
           tooltip = true;
           tooltip-format = "{desc}";
@@ -291,11 +291,11 @@ in
         "pulseaudio#output" = {
           format = "{icon}";
           format-icons = [
-            "<span size='14pt'>󰕿</span>"
-            "<span size='14pt'>󰖀</span>"
-            "<span size='14pt'>󰕾</span>"
+            "<span size='12pt'>󰕿</span>"
+            "<span size='12pt'>󰖀</span>"
+            "<span size='12pt'>󰕾</span>"
           ];
-          format-muted = "<span size='14pt'>󰝟</span>";
+          format-muted = "<span size='12pt'>󰝟</span>";
 
           tooltip = true;
           tooltip-format = "Volume: {volume}%\n{desc}";
@@ -424,6 +424,11 @@ in
         background: none;
         box-shadow: none;
         border: none;
+      }
+
+      /* Workspace glyphs render slightly left of center; nudge them right. */
+      #workspaces button label {
+        padding-left: 2px;
       }
     '';
   };
