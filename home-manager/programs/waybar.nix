@@ -16,7 +16,7 @@ let
     }
 
     window {
-      background-color: ${colors.surface};
+      background-color: ${colors.background};
       border: 1px solid ${colors.border};
     }
 
