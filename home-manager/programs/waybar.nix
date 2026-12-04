@@ -322,7 +322,7 @@ in
     style = ''
       * {
         font-family: "JetBrainsMono Nerd Font Propo";
-        font-size: 16px;
+        font-size: 14px;
         border-radius: 8;
         box-shadow: none;
         color: ${config.palette.colors.foreground};
@@ -370,12 +370,14 @@ in
       #battery.low {
         color: ${config.palette.colors.warning};
       }
+
       #battery.critical {
         color: ${config.palette.colors.error};
       }
+
       #battery.charging,
       #battery.plugged {
-        color: ${config.palette.colors.info};
+        color: ${config.palette.colors.accent};
       }
 
       #clock {
@@ -383,16 +385,16 @@ in
       }
 
       #language {
-        padding-bottom: 12px;
+        padding-bottom: 4px;
       }
 
       .modules-left,
       .modules-center,
       .modules-right {
-        background-color: ${config.palette.colors.surface};
+        background-color: ${config.palette.colors.background};
         border: 1px solid ${colors.border};
         border-radius: 8px;
-        padding: 12px 5px;
+        padding: 12px 3px;
       }
 
       #pulseaudio.output.muted {
@@ -408,6 +410,7 @@ in
         border: 1px solid ${config.palette.colors.border};
         margin: 12px;
       }
+
       tooltip * {
         background: ${config.palette.colors.surface};
         color: ${config.palette.colors.foreground};
