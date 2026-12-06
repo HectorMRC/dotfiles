@@ -11,6 +11,7 @@ let
   contextDir = root + /pi/context;
   context = builtins.concatStringsSep "\n" (
     map builtins.readFile [
+      (contextDir + "/questions.md")
       (contextDir + "/tool-usage.md")
       (contextDir + "/version-control.md")
       (contextDir + "/writing.md")
