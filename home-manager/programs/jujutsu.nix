@@ -32,6 +32,10 @@
           "fetch"
           "--all-remotes"
         ];
+        gf = [
+          "git"
+          "fetch"
+        ];
         gp = [
           "git"
           "push"
