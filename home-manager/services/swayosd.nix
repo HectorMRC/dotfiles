@@ -18,7 +18,7 @@ in
       window#osd {
         border-radius: 8px;
         border: 1px solid ${colors.border};
-        background: ${colors.surface};
+        background: ${colors.background};
       }
 
       window#osd #container {
