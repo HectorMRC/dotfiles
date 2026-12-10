@@ -107,9 +107,17 @@ in
             # "group/brightness"
             "network"
             "bluetooth"
+            "idle_inhibitor"
             "battery"
           ]
         ];
+
+        idle_inhibitor = {
+          format = "<span size='12pt'>󰅶</span>";
+          tooltip = true;
+          tooltip-format-activated = "Idle inhibited";
+          tooltip-format-deactivated = "Idle allowed";
+        };
 
         backlight = {
           format = "{icon}";
@@ -384,6 +392,10 @@ in
 
       #language {
         padding-bottom: 4px;
+      }
+
+      #idle_inhibitor.deactivated {
+        color: ${config.palette.colors.foreground-disabled};
       }
 
       .modules-left,
