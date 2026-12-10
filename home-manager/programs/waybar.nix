@@ -59,6 +59,33 @@ let
       font-weight: bold;
     }
   '';
+
+  privacyStatus = pkgs.writeShellApplication {
+    name = "privacy-status";
+    runtimeInputs = with pkgs; [
+      jq
+      pipewire
+    ];
+    # The jq filter's $variables are meant for jq, not the shell.
+    excludeShellChecks = [ "SC2016" ];
+    text = ''
+      pw-dump | jq -c '
+        [.[] | select(.type == "PipeWire:Interface:Node")] as $nodes
+        | [.[] | select(.type == "PipeWire:Interface:Link") | .info] as $links
+        | [$nodes[] | .id as $id | .info.props as $props
+          | select(.info.state == "running" and $props."stream.monitor" != true)
+          | if $props."media.class" == "Stream/Input/Audio" then "microphone"
+            elif $props."media.class" == "Stream/Input/Video" then
+              $links[] | select(."input-node-id" == $id) | ."output-node-id" as $source
+              | if any($nodes[]; .id == $source and .info.props."device.api") then "camera" else "screen" end
+            else empty end
+          | {app: ($props."application.name" // $props."node.name" // "unknown" | ascii_downcase), device: .}]
+        | group_by(.app)
+        | map("\(.[0].app): \([.[].device] | unique | join(", "))")
+        | if length > 0 then {text: "<span size=\"12pt\"></span>", tooltip: join("\n")} else {text: ""} end
+      '
+    '';
+  };
 in
 {
   home.packages = with pkgs; [
@@ -102,6 +129,7 @@ in
             "niri/language"
           ])
           [
+            "custom/privacy"
             "pulseaudio#input"
             "group/audio"
             # "group/brightness"
@@ -321,6 +349,12 @@ in
           on-click-right = "pavucontrol";
         };
 
+        "custom/privacy" = {
+          exec = lib.getExe privacyStatus;
+          return-type = "json";
+          interval = 2;
+        };
+
         "pulseaudio/slider" = {
           min = 0;
           max = 100;
@@ -396,6 +430,11 @@ in
 
       #idle_inhibitor.deactivated {
         color: ${config.palette.colors.foreground-disabled};
+      }
+
+      #custom-privacy {
+        color: ${config.palette.colors.error};
+        padding-left: 10px;
       }
 
       .modules-left,
