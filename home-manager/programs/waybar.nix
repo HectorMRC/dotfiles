@@ -183,8 +183,8 @@ in
 
           tooltip = true;
           tooltip-format = "{device_enumerate}";
-          tooltip-format-enumerate-connected = "{device_address}";
-          tooltip-format-enumerate-connected-battery = "{device_address} | Battery: {device_battery_percentage}%";
+          tooltip-format-enumerate-connected = "{device_alias}";
+          tooltip-format-enumerate-connected-battery = "{device_alias}\nBattery: {device_battery_percentage}%";
 
           on-click = "rfkill toggle bluetooth";
           on-click-right = "blueman-manager";
