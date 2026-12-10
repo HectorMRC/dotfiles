@@ -53,6 +53,7 @@ Closes: DEV-0123
 
 - Always include both sections, in this order.
 - Stay high level: no implementation details, no restating the diff, no list of touched files.
+- Keep it short and plain, in the user's own wording and style: reuse phrases from their messages, commits and the issue instead of rephrasing.
 - Mention breaking changes, migrations or required follow-up in What.
 - End with `Closes: <ISSUE_ID>` as the very last line when the issue is known. Omit it otherwise.
 - If the repo has a PR template (`.github/pull_request_template.md` or `.github/PULL_REQUEST_TEMPLATE/`), fill it with the same brevity.
