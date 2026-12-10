@@ -44,6 +44,7 @@ in
     (home + "/programs/tmux.nix")
     (home + "/programs/zsh.nix")
     (home + "/ssh-keygen.nix")
+    (home + "/sudo.nix")
     (home + "/vcs.nix")
     {
       palette.name = "gruvbox";
