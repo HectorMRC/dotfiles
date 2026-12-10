@@ -119,6 +119,7 @@ in
         modules-left = [
           "clock"
           "cpu"
+          "memory"
         ];
 
         modules-center = mkIf withNiri [
@@ -241,6 +242,27 @@ in
           };
           tooltip = true;
           tooltip-format = "CPU: {usage}%\nLoad: {load}";
+        };
+
+        memory = {
+          interval = 5;
+          format = "<span size='14pt'>{icon}</span>";
+          format-icons = [
+            "▁"
+            "▂"
+            "▃"
+            "▄"
+            "▅"
+            "▆"
+            "▇"
+            "█"
+          ];
+          states = {
+            warning = 70;
+            critical = 90;
+          };
+          tooltip = true;
+          tooltip-format = "Memory: {used:0.1f} / {total:0.1f} GiB ({percentage}%)\nSwap: {swapUsed:0.1f} / {swapTotal:0.1f} GiB";
         };
 
         clock = {
@@ -443,6 +465,14 @@ in
 
       #language {
         padding-bottom: 4px;
+      }
+
+      #memory.warning {
+        color: ${config.palette.colors.warning};
+      }
+
+      #memory.critical {
+        color: ${config.palette.colors.error};
       }
 
       #cpu.warning {
