@@ -1,4 +1,16 @@
 { config, pkgs, ... }:
+let
+  powerMenu = pkgs.writeShellScript "power-menu" ''
+    case "$1" in
+      "") printf '%s\n' Lock Suspend Logout Reboot Shutdown ;;
+      Lock) loginctl lock-session ;;
+      Suspend) systemctl suspend ;;
+      Logout) systemctl --user stop graphical-session.target ;;
+      Reboot) systemctl reboot ;;
+      Shutdown) systemctl poweroff ;;
+    esac
+  '';
+in
 {
   programs.rofi = {
     enable = true;
@@ -9,12 +21,13 @@
       in
       {
         configuration = {
-          modi = "drun,run";
+          modi = "drun,run,power:${powerMenu}";
           show-icons = false;
           display-drun = "☄️"; # "";
           display-run = "";
           display-filebrowser = "";
           display-window = "";
+          display-power = "⚡";
 
           drun-display-format = "{name}";
           window-format = "{w} · {c} · {t}";

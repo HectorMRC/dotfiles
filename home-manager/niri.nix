@@ -122,6 +122,7 @@ let
 
         Mod+Return hotkey-overlay-title="Open a terminal" { spawn "alacritty"; }
         Alt+Space hotkey-overlay-title="Run an application" { spawn-sh "rofi -show drun"; }
+        Alt+Delete hotkey-overlay-title="Power menu" { spawn-sh "rofi -show power"; }
         Mod+Alt+L hotkey-overlay-title="Lock session" { spawn-sh "loginctl lock-session"; }
 
         // Waybar
@@ -362,9 +363,6 @@ let
         // The allow-inhibiting=false property can be applied to other binds as well,
         // which ensures niri always processes them, even when an inhibitor is active.
         Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
-
-        // The quit action will show a confirmation dialog to avoid accidental exits.
-        Ctrl+Alt+Delete { quit; }
 
         // Powers off the monitors. To turn them back on, do any input like
         // moving the mouse or pressing any other key.
