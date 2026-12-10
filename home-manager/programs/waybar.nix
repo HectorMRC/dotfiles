@@ -455,13 +455,20 @@ in
       }
 
       tooltip {
-        background: ${config.palette.colors.surface};
-        border: 1px solid ${config.palette.colors.border};
-        margin: 12px;
+        background: transparent;
+        border: none;
       }
 
-      tooltip * {
+      tooltip > box {
         background: ${config.palette.colors.surface};
+        border: 1px solid ${config.palette.colors.border};
+        border-radius: 8px;
+        padding: 8px 12px;
+        margin-left: 24px;
+      }
+
+      tooltip label {
+        background: transparent;
         color: ${config.palette.colors.foreground};
       }
 
