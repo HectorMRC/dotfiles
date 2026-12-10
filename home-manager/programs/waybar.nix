@@ -118,6 +118,7 @@ in
 
         modules-left = [
           "clock"
+          "cpu"
         ];
 
         modules-center = mkIf withNiri [
@@ -224,6 +225,22 @@ in
 
           on-click = "rfkill toggle bluetooth";
           on-click-right = "blueman-manager";
+        };
+
+        cpu = {
+          interval = 5;
+          format = "<span size='14pt'>{icon}</span>";
+          format-icons = [
+            "󰾆"
+            "󰾅"
+            "󰓅"
+          ];
+          states = {
+            warning = 70;
+            critical = 90;
+          };
+          tooltip = true;
+          tooltip-format = "CPU: {usage}%\nLoad: {load}";
         };
 
         clock = {
@@ -426,6 +443,14 @@ in
 
       #language {
         padding-bottom: 4px;
+      }
+
+      #cpu.warning {
+        color: ${config.palette.colors.warning};
+      }
+
+      #cpu.critical {
+        color: ${config.palette.colors.error};
       }
 
       #idle_inhibitor.deactivated {
