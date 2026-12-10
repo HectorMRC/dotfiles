@@ -86,6 +86,88 @@ let
       '
     '';
   };
+
+  systemStats = pkgs.writeShellApplication {
+    name = "system-stats";
+    runtimeInputs = [ pkgs.coreutils ];
+    text = ''
+      readonly levels=4
+      readonly idle_percent=10
+      readonly warning_percent=70
+      readonly critical_percent=90
+      readonly interval_seconds=5
+      readonly kib_per_gib=1048576
+
+      readonly idle_color='${colors.info}'
+      readonly active_color='${colors.success}'
+      readonly inactive_color='${colors.border}'
+      readonly warning_color='${colors.warning}'
+      readonly critical_color='${colors.error}'
+
+      # Dots of a bar for the usage percentage $1, filled from the first one.
+      bar() {
+        local percent=$1 filled=$((($1 * levels + 50) / 100)) color=$active_color dot
+        if (( percent >= critical_percent )); then
+          color=$critical_color
+        elif (( percent >= warning_percent )); then
+          color=$warning_color
+        elif (( percent <= idle_percent )); then
+          color=$idle_color
+        fi
+        for (( dot = 1; dot <= levels; dot++ )); do
+          (( dot <= filled )) || color=$inactive_color
+          printf "<span foreground='%s'>●</span>" "$color"
+        done
+      }
+
+      gib() {
+        local tenths=$(($1 * 10 / kib_per_gib))
+        echo "$((tenths / 10)).$((tenths % 10))"
+      }
+
+      read_cpu() {
+        read -r _ user nice system idle iowait irq softirq steal _ < /proc/stat
+        total=$((user + nice + system + idle + iowait + irq + softirq + steal))
+        busy=$((total - idle - iowait))
+      }
+
+      report() {
+        prev_busy=$busy
+        prev_total=$total
+        read_cpu
+        delta=$((total - prev_total))
+        (( delta > 0 )) || delta=1
+        cpu=$((100 * (busy - prev_busy) / delta))
+
+        while read -r key value _; do
+          case "$key" in
+            MemTotal:) mem_total=$value ;;
+            MemAvailable:) mem_available=$value ;;
+            SwapTotal:) swap_total=$value ;;
+            SwapFree:) swap_free=$value ;;
+          esac
+        done < /proc/meminfo
+        mem_used=$((mem_total - mem_available))
+        mem=$((100 * mem_used / mem_total))
+
+
+        # One line per bar; the module rotates them into columns, CPU left and memory right.
+        printf '{"text": "%s\\n%s", "tooltip": "CPU: %s%%\\nMemory: %s / %s GiB (%s%%)\\nSwap: %s / %s GiB"}\n' \
+          "$(bar "$cpu")" "$(bar "$mem")" \
+          "$cpu" \
+          "$(gib "$mem_used")" "$(gib "$mem_total")" "$mem" \
+          "$(gib $((swap_total - swap_free)))" "$(gib "$swap_total")"
+      }
+
+      # Starting from zero makes the first report show the average CPU usage since boot.
+      busy=0
+      total=0
+      report
+      while sleep "$interval_seconds"; do
+        report
+      done
+    '';
+  };
 in
 {
   home.packages = with pkgs; [
@@ -118,8 +200,7 @@ in
 
         modules-left = [
           "clock"
-          "cpu"
-          "memory"
+          "custom/stats"
         ];
 
         modules-center = mkIf withNiri [
@@ -228,41 +309,11 @@ in
           on-click-right = "blueman-manager";
         };
 
-        cpu = {
-          interval = 5;
-          format = "<span size='14pt'>{icon}</span>";
-          format-icons = [
-            "󰾆"
-            "󰾅"
-            "󰓅"
-          ];
-          states = {
-            warning = 70;
-            critical = 90;
-          };
-          tooltip = true;
-          tooltip-format = "CPU: {usage}%\nLoad: {load}";
-        };
-
-        memory = {
-          interval = 5;
-          format = "<span size='14pt'>{icon}</span>";
-          format-icons = [
-            "▁"
-            "▂"
-            "▃"
-            "▄"
-            "▅"
-            "▆"
-            "▇"
-            "█"
-          ];
-          states = {
-            warning = 70;
-            critical = 90;
-          };
-          tooltip = true;
-          tooltip-format = "Memory: {used:0.1f} / {total:0.1f} GiB ({percentage}%)\nSwap: {swapUsed:0.1f} / {swapTotal:0.1f} GiB";
+        "custom/stats" = {
+          exec = lib.getExe systemStats;
+          return-type = "json";
+          format = "<span size='7pt' line_height='0.7' letter_spacing='2048'>{}</span>";
+          rotate = 90;
         };
 
         clock = {
@@ -467,20 +518,8 @@ in
         padding-bottom: 4px;
       }
 
-      #memory.warning {
-        color: ${config.palette.colors.warning};
-      }
-
-      #memory.critical {
-        color: ${config.palette.colors.error};
-      }
-
-      #cpu.warning {
-        color: ${config.palette.colors.warning};
-      }
-
-      #cpu.critical {
-        color: ${config.palette.colors.error};
+      #custom-stats {
+        padding: 8px 0;
       }
 
       #idle_inhibitor.deactivated {
