@@ -192,8 +192,10 @@ in
 
         clock = {
           interval = 1;
-          format = "{:%d\n%m\n%y\n\n%H\n%M}";
-          tooltip = false;
+          format = "{:%H\n<span foreground='${colors.foreground-disabled}'>──</span>\n%M}";
+          justify = "center";
+          tooltip = true;
+          tooltip-format = "{:%A, %d %B %Y\n%H:%M:%S}";
           on-click = toString (
             pkgs.writeShellScript "calendar-toggle" ''
               pkill -f 'yad --calendar' || exec ${pkgs.yad}/bin/yad --calendar --title=Calendar \
@@ -378,10 +380,6 @@ in
       #battery.charging,
       #battery.plugged {
         color: ${config.palette.colors.accent};
-      }
-
-      #clock {
-        color: ${config.palette.colors.info};
       }
 
       #language {
