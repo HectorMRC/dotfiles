@@ -9,7 +9,7 @@
  /// A window that our application can open that contains the main project view.
  #[derive(Clone, Debug)]
  pub struct SwayosdWindow {
-@@ -389,12 +387,33 @@
+@@ -389,12 +387,37 @@
  		self.window.show();
  	}
  
@@ -23,7 +23,11 @@
 +			"sink-volume-high-symbolic" => "\u{f057e}",
 +			"source-volume-muted-symbolic" => "\u{f036d}",
 +			name if name.starts_with("source-volume-") => "\u{f036c}",
-+			"display-brightness-symbolic" => "\u{f00df}",
++			"display-brightness-0-symbolic" => "\u{e3d1}",
++			"display-brightness-1-symbolic" => "\u{e3cf}",
++			"display-brightness-2-symbolic" => "\u{e3ce}",
++			"display-brightness-3-symbolic" => "\u{e3cd}",
++			"display-brightness-4-symbolic" => "\u{e3ca}",
 +			"keyboard-brightness-off-symbolic" => "\u{f0310}",
 +			name if name.starts_with("keyboard-brightness-") => "\u{f030c}",
 +			"caps-lock-symbolic" => "\u{f0632}",

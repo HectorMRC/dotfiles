@@ -215,7 +215,7 @@ in
             "custom/privacy"
             "pulseaudio#input"
             "group/audio"
-            # "group/brightness"
+            "group/brightness"
             "network"
             "bluetooth"
             "idle_inhibitor"
@@ -233,23 +233,22 @@ in
         backlight = {
           format = "{icon}";
           format-icons = [
-            "<span size='12pt'></span>"
-            "<span size='12pt'></span>"
             "<span size='12pt'></span>"
             "<span size='12pt'></span>"
             "<span size='12pt'></span>"
             "<span size='12pt'></span>"
             "<span size='12pt'></span>"
-            "<span size='12pt'></span>"
-            "<span size='12pt'></span>"
           ];
 
           tooltip = true;
           tooltip-format = "Brightness: {percent}%";
           interval = 1;
 
-          scroll-step = 0; # disable scrolling
           reverse-scrolling = true;
+          smooth-scrolling-threshold = 1;
+
+          on-scroll-up = "swayosd-client --brightness +1";
+          on-scroll-down = "swayosd-client --brightness -1";
 
           on-click-right = "brightnessctl";
         };

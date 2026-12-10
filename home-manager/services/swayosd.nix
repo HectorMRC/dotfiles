@@ -10,7 +10,9 @@ in
       patches = (old.patches or [ ]) ++ [ ./swayosd-nerd-icons.patch ];
       postPatch = (old.postPatch or "") + ''
         substituteInPlace src/server/osd_window.rs \
-          --replace-fail "window.set_width_request(250);" ""
+          --replace-fail "window.set_width_request(250);" "" \
+          --replace-fail 'let icon_name = "display-brightness-symbolic";' \
+            'let icon_name = &format!("display-brightness-{}-symbolic", (brightness_backend.get_current() as f64 / brightness_backend.get_max() as f64 * 4.).round() as u32);'
       '';
     });
 
