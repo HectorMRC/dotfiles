@@ -33,6 +33,10 @@
             hostname = host.ip;
             user = host.username;
             addKeysToAgent = "yes";
+            KexAlgorithms = [
+              "mlkem768x25519-sha256"
+              "sntrup761x25519-sha512"
+            ];
           };
         }) knownHosts
       );

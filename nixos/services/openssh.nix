@@ -18,6 +18,10 @@ in
       KbdInteractiveAuthentication = false;
       # Root is reserved for Colmena deployments.
       PermitRootLogin = "prohibit-password";
+      KexAlgorithms = [
+        "mlkem768x25519-sha256"
+        "sntrup761x25519-sha512"
+      ];
     };
   };
 
