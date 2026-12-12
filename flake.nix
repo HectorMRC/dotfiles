@@ -118,6 +118,7 @@
         ];
         packages = with pkgs; [
           actionlint
+          age
           biome
           lua-language-server
           nixd
