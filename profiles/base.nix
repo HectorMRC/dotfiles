@@ -11,6 +11,7 @@ let
 in
 {
   imports = [
+    (nixos + "/age-keygen.nix")
     (nixos + "/boot.nix")
     (nixos + "/i18n.nix")
     (nixos + "/networking.nix")
