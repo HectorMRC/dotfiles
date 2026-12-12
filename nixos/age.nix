@@ -3,6 +3,10 @@ let
   keyFile = "/var/lib/agenix/key.txt";
 in
 {
+  environment.systemPackages = with pkgs; [
+    age
+  ];
+
   system.activationScripts = {
     generateAgeKey.text = ''
       if [[ ! -f "${keyFile}" ]]; then
