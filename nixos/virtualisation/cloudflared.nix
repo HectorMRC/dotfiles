@@ -39,6 +39,7 @@ in
       networks = [ "pasta:-T,${port}" ];
       cmd = [
         "tunnel"
+        "--post-quantum"
         "run"
       ];
     };
