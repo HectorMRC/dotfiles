@@ -2,16 +2,18 @@
   config,
   lib,
   hosts,
+  root,
   ...
 }:
 let
-  authorizedKeys = lib.catAttrs "userPublicKey" (
-    lib.attrValues (lib.removeAttrs hosts [ config.profile.hostname ])
-  );
+  authorizedKeys =
+    lib.catAttrs "userPublicKey" (lib.attrValues (lib.removeAttrs hosts [ config.profile.hostname ]))
+    ++ [ (import (root + /keys/yubikey.nix)).ssh.public ];
 in
 {
   services.openssh = {
     enable = true;
+    authorizedKeysInHomedir = false;
 
     settings = {
       PasswordAuthentication = false;
