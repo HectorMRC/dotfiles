@@ -9,6 +9,10 @@ in
     admin
     dell-xps
   ];
+  "yubikey-ssh-handle.age".publicKeys = [
+    admin
+    dell-xps
+  ];
   "zimablade-cloudflare-token.age".publicKeys = [
     admin
     zimablade
