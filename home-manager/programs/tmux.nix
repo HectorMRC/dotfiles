@@ -38,7 +38,7 @@ in
       set -g window-status-current-style "none"
       set -g window-status-last-style "none"
       set -g window-status-bell-style "none"
-      set -g window-status-format "#[bg=default,fg=${onBell primary border}]\uE0B6#[bg=${onBell primary border},fg=${foreground}]#I#[bg=${surface},fg=${onBell primary border}]\uE0B4#[fg=${foreground-muted}] #W#[bg=default,fg=${surface}]\uE0B4#[default]"
+      set -g window-status-format "#[bg=default,fg=${onBell primary border}]\uE0B6#[bg=${onBell primary border},fg=${onBell sunken foreground}]#I#[bg=${surface},fg=${onBell primary border}]\uE0B4#[fg=${foreground-muted}] #W#[bg=default,fg=${surface}]\uE0B4#[default]"
       set -g window-status-current-format "#[bg=default,fg=${onBell primary accent}]\uE0B6#[bg=${onBell primary accent},fg=${sunken},bold]#I#[bg=${surface},fg=${onBell primary accent},nobold]\uE0B4#[fg=${foreground}] #W#[bg=default,fg=${surface}]\uE0B4#[default]"
 
       set -g extended-keys on
