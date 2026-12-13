@@ -7,6 +7,7 @@ in
     ./hardware.nix
     (root + /profiles/base.nix)
     (root + /profiles/laptop.nix)
+    (root + /profiles/yubikey.nix)
     (root + /nixos/services/netbird.nix)
   ];
 
