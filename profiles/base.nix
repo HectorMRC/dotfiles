@@ -19,7 +19,6 @@ in
     (nixos + "/packages.nix")
     (nixos + "/profile.nix")
     (nixos + "/security/polkit.nix")
-    (nixos + "/services/gnome-keyring.nix")
     (nixos + "/services/openssh.nix")
     (nixos + "/unfree.nix")
     (nixos + "/user.nix")

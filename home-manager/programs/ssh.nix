@@ -21,8 +21,6 @@
     };
 
   config = {
-    services.ssh-agent.enable = true;
-
     programs.ssh = with config; {
       enable = true;
       enableDefaultConfig = false; # default configs are deprecated.
