@@ -108,7 +108,6 @@ let
           match app-id=r#"blueman-manager"#
           match app-id=r#"pavucontrol"#
           match app-id=r#"nm-connection-editor"#
-          match app-id=r#"ksshaskpass$"#
           open-floating true
           open-focused true
       }
