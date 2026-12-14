@@ -42,5 +42,6 @@ in
     (home + "/services/ssh-agent.nix")
     (home + "/services/swayosd.nix")
     (home + "/systemd/firmware-updates.nix")
+    { sshMultiplexing.enable = true; }
   ];
 }

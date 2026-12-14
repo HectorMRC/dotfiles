@@ -1,8 +1,7 @@
 { config, lib, ... }:
 {
-  options.knownHosts =
-    with lib;
-    mkOption {
+  options = with lib; {
+    knownHosts = mkOption {
       type = types.listOf (
         types.submodule {
           options = {
@@ -20,6 +19,9 @@
       );
     };
 
+    sshMultiplexing.enable = mkEnableOption "sharing one SSH connection to each known host between sessions opened within 15 seconds";
+  };
+
   config = {
     programs.ssh = with config; {
       enable = true;
@@ -35,6 +37,11 @@
               "mlkem768x25519-sha256"
               "sntrup761x25519-sha512"
             ];
+          }
+          // lib.optionalAttrs sshMultiplexing.enable {
+            ControlMaster = "auto";
+            ControlPath = "~/.ssh/control-%r@%h:%p";
+            ControlPersist = "15s";
           };
         }) knownHosts
       );
