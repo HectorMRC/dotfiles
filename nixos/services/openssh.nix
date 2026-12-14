@@ -1,14 +1,13 @@
 {
   config,
-  lib,
-  hosts,
   root,
   ...
 }:
 let
-  authorizedKeys =
-    lib.catAttrs "userPublicKey" (lib.attrValues (lib.removeAttrs hosts [ config.profile.hostname ]))
-    ++ [ (import (root + /keys/yubikey.nix)).ssh.public ];
+  authorizedKeys = [
+    (import (root + /keys/admin.nix)).ssh.public
+    (import (root + /keys/yubikey.nix)).ssh.public
+  ];
 in
 {
   services.openssh = {

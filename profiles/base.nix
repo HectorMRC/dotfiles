@@ -43,7 +43,6 @@ in
     (home + "/programs/starship.nix")
     (home + "/programs/tmux.nix")
     (home + "/programs/zsh.nix")
-    (home + "/ssh-keygen.nix")
     (home + "/sudo.nix")
     (home + "/vcs.nix")
     {
