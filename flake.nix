@@ -45,7 +45,17 @@
 
       root = ./.;
 
-      hosts = import ./hosts;
+      hosts =
+        let
+          declared = import ./hosts;
+          dirs = builtins.attrNames (
+            pkgs.lib.filterAttrs (_: type: type == "directory") (builtins.readDir ./hosts)
+          );
+        in
+        assert pkgs.lib.assertMsg (
+          builtins.attrNames declared == dirs
+        ) "hosts/default.nix must declare exactly the directories in hosts/";
+        declared;
 
       mkNode = hostname: host: {
         imports = [ ./hosts/${hostname} ];
@@ -86,16 +96,22 @@
         // builtins.mapAttrs mkNode hosts
       );
 
-      checks = import ./nix/checks.nix {
+      lintChecks = import ./nix/checks.nix {
         inherit pkgs root;
       };
+
+      checks =
+        assert pkgs.lib.assertMsg (
+          builtins.intersectAttrs lintChecks colmenaHive.toplevel == { }
+        ) "host names must not collide with check names";
+        lintChecks // colmenaHive.toplevel;
 
       checkArgs = map (name: pkgs.lib.escapeShellArg ".#checks.${system}.${name}") (
         builtins.attrNames checks
       );
 
-      flake-checks = pkgs.writeShellApplication {
-        name = "flake-checks";
+      nix-flake-checks = pkgs.writeShellApplication {
+        name = "nix-flake-checks";
         runtimeInputs = [ pkgs.git ];
         text = ''
           root="$(git rev-parse --show-toplevel)"
@@ -114,7 +130,7 @@
         buildInputs = [
           colmena.packages.${system}.colmena
           agenix.packages.${system}.default
-          flake-checks
+          nix-flake-checks
         ];
         packages = with pkgs; [
           actionlint
