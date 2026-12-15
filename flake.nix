@@ -105,19 +105,6 @@
           builtins.intersectAttrs lintChecks colmenaHive.toplevel == { }
         ) "host names must not collide with check names";
         lintChecks // colmenaHive.toplevel;
-
-      checkArgs = map (name: pkgs.lib.escapeShellArg ".#checks.${system}.${name}") (
-        builtins.attrNames checks
-      );
-
-      nix-flake-checks = pkgs.writeShellApplication {
-        name = "nix-flake-checks";
-        runtimeInputs = [ pkgs.git ];
-        text = ''
-          root="$(git rev-parse --show-toplevel)"
-          nix build ${toString checkArgs} --out-link "$root/.direnv/check-results/result" "$@"
-        '';
-      };
     in
     {
       inherit colmenaHive;
@@ -130,7 +117,6 @@
         buildInputs = [
           colmena.packages.${system}.colmena
           agenix.packages.${system}.default
-          nix-flake-checks
         ];
         packages = with pkgs; [
           actionlint
