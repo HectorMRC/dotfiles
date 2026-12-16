@@ -214,8 +214,8 @@ in
           [
             "custom/privacy"
             "pulseaudio#input"
-            "group/audio"
-            "group/brightness"
+            "pulseaudio#output"
+            "backlight"
             "network"
             "bluetooth"
             "idle_inhibitor"
@@ -251,12 +251,6 @@ in
           on-scroll-down = "swayosd-client --brightness -1";
 
           on-click-right = "brightnessctl";
-        };
-
-        "backlight/slider" = {
-          min = 0;
-          max = 100;
-          orientation = "vertical";
         };
 
         battery = {
@@ -328,32 +322,6 @@ in
                 --css=${calendarCss}
             ''
           );
-        };
-
-        "group/audio" = {
-          orientation = "inherit";
-          drawer = {
-            children-class = "audio";
-            transition-duration = 400;
-            transition-left-to-right = false;
-          };
-          modules = [
-            "pulseaudio#output"
-            # "pulseaudio/slider"
-          ];
-        };
-
-        "group/brightness" = {
-          orientation = "inherit";
-          drawer = {
-            children-class = "brightness";
-            transition-duration = 400;
-            transition-left-to-right = false;
-          };
-          modules = [
-            "backlight"
-            # "backlight/slider"
-          ];
         };
 
         network = {
