@@ -31,7 +31,6 @@ in
     (home + "/programs/brave.nix")
     (home + "/programs/firefox.nix")
     (home + "/programs/hyprlock.nix")
-    (home + "/programs/opencode.nix")
     (home + "/programs/pi")
     (home + "/programs/rofi.nix")
     (home + "/programs/vscodium.nix")
