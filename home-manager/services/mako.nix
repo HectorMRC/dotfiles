@@ -39,6 +39,9 @@ in
       text-color=${background}
       border-color=${warning}
       background-color=${warning}
+
+      [mode=do-not-disturb]
+      invisible=1
     '';
   };
 }

@@ -87,6 +87,21 @@ let
     '';
   };
 
+  doNotDisturbStatus = pkgs.writeShellApplication {
+    name = "do-not-disturb-status";
+    runtimeInputs = with pkgs; [
+      gnugrep
+      mako
+    ];
+    text = ''
+      if makoctl mode | grep -qx do-not-disturb; then
+        echo '{"tooltip": "Do not disturb on", "class": "activated"}'
+      else
+        echo '{"tooltip": "Do not disturb off", "class": "deactivated"}'
+      fi
+    '';
+  };
+
   systemStats = pkgs.writeShellApplication {
     name = "system-stats";
     runtimeInputs = [ pkgs.coreutils ];
@@ -218,6 +233,7 @@ in
             "backlight"
             "network"
             "bluetooth"
+            "custom/do-not-disturb"
             "idle_inhibitor"
             "battery"
           ]
@@ -406,6 +422,15 @@ in
           on-click-right = "pavucontrol";
         };
 
+        "custom/do-not-disturb" = {
+          exec = lib.getExe doNotDisturbStatus;
+          return-type = "json";
+          format = "<span size='12pt'>󰍶</span>";
+          interval = "once";
+          signal = 8;
+          on-click = "makoctl mode -t do-not-disturb; pkill -RTMIN+8 waybar";
+        };
+
         "custom/privacy" = {
           exec = lib.getExe privacyStatus;
           return-type = "json";
@@ -489,13 +514,19 @@ in
         padding: 8px 0;
       }
 
-      #idle_inhibitor.deactivated {
+      #idle_inhibitor.deactivated,
+      #custom-do-not-disturb.deactivated {
         color: ${config.palette.colors.foreground-disabled};
+      }
+
+      /* Custom modules left-align their label; nudge it to the center. */
+      #custom-privacy,
+      #custom-do-not-disturb {
+        padding-left: 10px;
       }
 
       #custom-privacy {
         color: ${config.palette.colors.error};
-        padding-left: 10px;
       }
 
       .modules-left,
