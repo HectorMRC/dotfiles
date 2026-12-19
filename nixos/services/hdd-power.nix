@@ -5,23 +5,8 @@ let
   rule = ''
     ACTION=="add|change", KERNEL=="sd[a-z]", ATTR{queue/rotational}=="1", RUN+="${pkgs.hdparm}/bin/hdparm -S 241 /dev/%k"
   '';
-
-  hdd-spindown-notify = pkgs.writeShellApplication {
-    name = "hdd-spindown-notify";
-    runtimeInputs = [
-      pkgs.systemd
-      config.ntfy.send
-    ];
-
-    text = ''
-      log=$(journalctl -u hdd-spindown.service -n 20 -o cat --no-pager || true)
-      printf '%s' "''${log:0:1000}" | ntfy-send "${hostName}: hdd spindown failed" high x
-    '';
-  };
 in
 {
-  imports = [ ./ntfy.nix ];
-
   environment.systemPackages = [ pkgs.hdparm ];
 
   services.udev.extraRules = rule;
@@ -47,14 +32,6 @@ in
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
-    };
-  };
-
-  systemd.services.hdd-spindown-notify = {
-    description = "Notify HDD spindown failure";
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = pkgs.lib.getExe hdd-spindown-notify;
     };
   };
 }
