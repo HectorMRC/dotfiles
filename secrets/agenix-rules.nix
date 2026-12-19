@@ -12,6 +12,8 @@ in
   "yubikey-ssh-handle.age".publicKeys = admins ++ [ dell-xps ];
   "zimablade-cloudflare-token.age".publicKeys = admins ++ [ zimablade ];
   "zimablade-cloudflare-tunnel-token.age".publicKeys = admins ++ [ zimablade ];
+  "zimablade-grafana-cloud-api-token.age".publicKeys = admins ++ [ zimablade ];
+  "zimablade-grafana-cloud-instance-id.age".publicKeys = admins ++ [ zimablade ];
   "zimablade-netbird-setup-key.age".publicKeys = admins ++ [ zimablade ];
   "zimablade-ntfy-url.age".publicKeys = admins ++ [ zimablade ];
 }
