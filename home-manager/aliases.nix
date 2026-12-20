@@ -1,7 +1,7 @@
 {
   home.shellAliases = {
     gc = "sudo nix-collect-garbage -d";
-    cheatsheet = ''
+    cheat = ''
       echo "Bluetooth"
       echo "  systemctl [status|start|stop] bluetooth"
       echo "  bluetoothctl"
