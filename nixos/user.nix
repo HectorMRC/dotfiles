@@ -7,7 +7,6 @@
       isNormalUser = true;
       shell = pkgs.${shell};
       extraGroups = [
-        "networkmanager"
         "video"
         "wheel"
       ];

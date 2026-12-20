@@ -14,7 +14,7 @@ in
     (nixos + "/age.nix")
     (nixos + "/boot.nix")
     (nixos + "/i18n.nix")
-    (nixos + "/networking.nix")
+    (nixos + "/networking")
     (nixos + "/nix.nix")
     (nixos + "/packages.nix")
     (nixos + "/profile.nix")

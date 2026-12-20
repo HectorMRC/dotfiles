@@ -7,6 +7,7 @@ in
   imports = [
     (nixos + "/bluetooth.nix")
     (nixos + "/fonts.nix")
+    (nixos + "/networking/networkmanager.nix")
     (nixos + "/programs/dconf.nix")
     (nixos + "/programs/niri.nix")
     (nixos + "/security/pam.nix")
