@@ -1,4 +1,9 @@
-{ lib, root, ... }:
+{
+  config,
+  lib,
+  root,
+  ...
+}:
 let
   nixos = root + /nixos;
   home = root + /home-manager;
@@ -17,6 +22,9 @@ in
     (nixos + "/services/removable-media.nix")
     (nixos + "/services/swayosd.nix")
     (nixos + "/wayland.nix")
+    {
+      users.users.${config.profile.username}.extraGroups = [ "video" ];
+    }
   ];
 
   profile.wallpaper = lib.mkDefault (root + /assets/wallpapers/ancient-greece.jpeg);
