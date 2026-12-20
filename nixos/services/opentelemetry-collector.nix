@@ -29,8 +29,17 @@ in
           collection_interval = "30s";
           scrapers = {
             cpu = { };
+            disk = { };
+            filesystem = { };
+            hardware = { };
+            load = { };
             memory = { };
             network = { };
+            nfs = { };
+            paging = { };
+            processes = { };
+            process = { };
+            system = { };
           };
         };
 
