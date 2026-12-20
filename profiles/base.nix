@@ -18,6 +18,7 @@ in
     (nixos + "/nix.nix")
     (nixos + "/packages.nix")
     (nixos + "/profile.nix")
+    (nixos + "/services/fwupd.nix")
     (nixos + "/services/openssh.nix")
     (nixos + "/unfree.nix")
     (nixos + "/user.nix")
