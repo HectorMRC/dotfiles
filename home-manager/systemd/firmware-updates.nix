@@ -6,7 +6,6 @@
   ...
 }:
 let
-  enabled = osConfig.services.fwupd.enable && osConfig.programs.niri.enable;
   colors = config.palette.colors;
   fwupdmgr = "${osConfig.services.fwupd.package}/bin/fwupdmgr";
 
@@ -78,7 +77,7 @@ let
     fi
   '';
 in
-lib.mkIf enabled {
+{
   systemd.user.services.firmware-updates = {
     Unit = {
       Description = "Firmware updates check";
