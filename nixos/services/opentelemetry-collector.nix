@@ -1,11 +1,14 @@
 {
   config,
+  lib,
   pkgs,
   root,
   ...
 }:
 let
   credentialsDirectory = "/run/credentials/opentelemetry-collector.service";
+
+  usersWithUid = lib.filter (user: user.uid != null) (lib.attrValues config.users.users);
 in
 {
   age.secrets = {
@@ -54,7 +57,11 @@ in
           system.hostname_sources = [ "os" ];
         };
 
-        "groupbyattrs/systemd_unit_to_resource".keys = [ "journald._SYSTEMD_UNIT" ];
+        "groupbyattrs/systemd_unit_to_resource".keys = [
+          "journald._SYSTEMD_UNIT"
+          "journald._SYSTEMD_USER_UNIT"
+          "journald._UID"
+        ];
 
         "resource/service_name_from_systemd_unit".attributes = [
           {
@@ -64,13 +71,23 @@ in
           }
         ];
 
-        "resource/service_name_from_journald_unit".attributes = [
-          {
-            key = "service.name";
-            from_attribute = "journald._SYSTEMD_UNIT";
-            action = "upsert";
-          }
-        ];
+        "transform/resource_from_journald" = {
+          error_mode = "ignore";
+          log_statements = [
+            {
+              context = "resource";
+              statements = [
+                ''set(attributes["service.name"], attributes["journald._SYSTEMD_UNIT"])''
+                ''set(attributes["service.name"], attributes["journald._SYSTEMD_USER_UNIT"]) where attributes["journald._SYSTEMD_USER_UNIT"] != nil''
+                ''set(attributes["process.user.id"], Int(attributes["journald._UID"])) where attributes["journald._UID"] != nil''
+              ]
+              ++ map (
+                user:
+                ''set(attributes["process.user.name"], "${user.name}") where attributes["journald._UID"] == "${toString user.uid}"''
+              ) usersWithUid;
+            }
+          ];
+        };
 
         batch = {
           send_batch_size = 1024;
@@ -103,7 +120,7 @@ in
             processors = [
               "resourcedetection"
               "groupbyattrs/systemd_unit_to_resource"
-              "resource/service_name_from_journald_unit"
+              "transform/resource_from_journald"
               "batch"
             ];
             exporters = [ "otlp_http" ];
