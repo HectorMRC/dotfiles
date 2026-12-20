@@ -21,12 +21,30 @@ in
     package = pkgs.opentelemetry-collector-contrib;
 
     settings = {
-      receivers.host_metrics = {
-        collection_interval = "30s";
-        scrapers = {
-          cpu = { };
-          memory = { };
-          network = { };
+      receivers = {
+        host_metrics = {
+          collection_interval = "30s";
+          scrapers = {
+            cpu = { };
+            memory = { };
+            network = { };
+          };
+        };
+
+        systemd = {
+          scope = "system";
+          units = [ "*.service" ];
+          metrics."systemd.service.restarts".enabled = true;
+        };
+
+        "journald/services" = {
+          units = [ "*.service" ];
+          priority = "info";
+          start_at = "end";
+
+          storage = "file_storage";
+
+          convert_to_semantic_conventions = true;
         };
       };
 
@@ -35,6 +53,24 @@ in
           detectors = [ "system" ];
           system.hostname_sources = [ "os" ];
         };
+
+        "groupbyattrs/systemd_unit_to_resource".keys = [ "journald._SYSTEMD_UNIT" ];
+
+        "resource/service_name_from_systemd_unit".attributes = [
+          {
+            key = "service.name";
+            from_attribute = "systemd.unit.name";
+            action = "upsert";
+          }
+        ];
+
+        "resource/service_name_from_journald_unit".attributes = [
+          {
+            key = "service.name";
+            from_attribute = "journald._SYSTEMD_UNIT";
+            action = "upsert";
+          }
+        ];
 
         batch = {
           send_batch_size = 1024;
@@ -48,26 +84,52 @@ in
 
       };
 
-      service.pipelines.metrics = {
-        receivers = [
-          "host_metrics"
-        ];
-        processors = [
-          "batch"
-          "resourcedetection"
-        ];
-        exporters = [
-          "otlp_http"
-        ];
+      extensions = {
+        "basic_auth/grafana_cloud".client_auth = {
+          username_file = "${credentialsDirectory}/grafana-cloud-instance-id";
+          password_file = "${credentialsDirectory}/grafana-cloud-api-token";
+        };
+
+        file_storage = {
+          directory = "/var/lib/opentelemetry-collector/storage";
+          create_directory = true;
+        };
       };
 
-      service.extensions = [
-        "basic_auth/grafana_cloud"
-      ];
+      service = {
+        pipelines = {
+          logs = {
+            receivers = [ "journald/services" ];
+            processors = [
+              "resourcedetection"
+              "groupbyattrs/systemd_unit_to_resource"
+              "resource/service_name_from_journald_unit"
+              "batch"
+            ];
+            exporters = [ "otlp_http" ];
+          };
 
-      extensions."basic_auth/grafana_cloud".client_auth = {
-        username_file = "${credentialsDirectory}/grafana-cloud-instance-id";
-        password_file = "${credentialsDirectory}/grafana-cloud-api-token";
+          metrics = {
+            receivers = [
+              "host_metrics"
+              "systemd"
+            ];
+            processors = [
+              "resourcedetection"
+              "resource/service_name_from_systemd_unit"
+              "batch"
+            ];
+            exporters = [
+              "otlp_http"
+            ];
+          };
+
+        };
+
+        extensions = [
+          "basic_auth/grafana_cloud"
+          "file_storage"
+        ];
       };
     };
   };
