@@ -18,7 +18,6 @@ in
     (nixos + "/nix.nix")
     (nixos + "/packages.nix")
     (nixos + "/profile.nix")
-    (nixos + "/security/polkit.nix")
     (nixos + "/services/openssh.nix")
     (nixos + "/unfree.nix")
     (nixos + "/user.nix")

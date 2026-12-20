@@ -5,6 +5,7 @@ let
 in
 {
   imports = [
+    (nixos + "/security/polkit.nix")
     (nixos + "/yubikey.nix")
   ];
 

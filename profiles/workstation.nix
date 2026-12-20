@@ -16,6 +16,7 @@ in
     (nixos + "/programs/dconf.nix")
     (nixos + "/programs/niri.nix")
     (nixos + "/security/pam.nix")
+    (nixos + "/security/polkit.nix")
     (nixos + "/services/fwupd.nix")
     (nixos + "/services/gnome-keyring.nix")
     (nixos + "/services/pipewire.nix")
