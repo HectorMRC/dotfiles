@@ -48,6 +48,12 @@ mkChecks {
     buildPhase = "deadnix --fail";
   };
 
+  statix = {
+    src = sourceWith [ (withExt [ "nix" ]) ];
+    nativeBuildInputs = [ pkgs.statix ];
+    buildPhase = "statix check";
+  };
+
   biome = {
     src = sourceWith [
       (withExt [

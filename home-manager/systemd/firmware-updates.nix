@@ -6,7 +6,7 @@
   ...
 }:
 let
-  colors = config.palette.colors;
+  inherit (config.palette) colors;
   fwupdmgr = "${osConfig.services.fwupd.package}/bin/fwupdmgr";
 
   css = pkgs.writeText "firmware-updates.css" ''

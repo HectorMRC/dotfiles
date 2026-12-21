@@ -1,6 +1,6 @@
 { config, pkgs, ... }:
 let
-  colors = config.palette.colors;
+  inherit (config.palette) colors;
 
   # Shared by normal and bright, as base24 falls back base12-base17 to base08-base0E.
   hues = {
@@ -44,8 +44,8 @@ in
       };
       colors = {
         primary = {
-          background = colors.background;
-          foreground = colors.foreground;
+          inherit (colors) background;
+          inherit (colors) foreground;
           dim_foreground = colors.foreground-muted;
         };
 

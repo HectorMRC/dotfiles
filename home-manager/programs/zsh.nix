@@ -37,9 +37,11 @@ in
       };
     };
 
-    history.size = 10000;
-    history.ignoreAllDups = true;
-    history.path = "$HOME/.zsh_history";
+    history = {
+      size = 10000;
+      ignoreAllDups = true;
+      path = "$HOME/.zsh_history";
+    };
 
     initContent = ''
       autoload -U colors && colors

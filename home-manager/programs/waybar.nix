@@ -7,7 +7,7 @@
 }:
 let
   withNiri = osConfig.programs.niri.enable;
-  colors = config.palette.colors;
+  inherit (config.palette) colors;
 
   calendarCss = pkgs.writeText "calendar.css" ''
     * {

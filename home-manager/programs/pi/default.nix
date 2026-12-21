@@ -21,7 +21,7 @@ let
 
   skills = root + /pi/skills;
 
-  colors = config.palette.colors;
+  inherit (config.palette) colors;
 
   # Every color is derived from the palette; nothing is inherited from pi's
   # built-in themes.
@@ -31,20 +31,20 @@ let
     name = "palette";
 
     vars = {
-      primary = colors.primary;
-      secondary = colors.secondary;
-      sunken = colors.sunken;
-      background = colors.background;
-      surface = colors.surface;
-      foreground = colors.foreground;
+      inherit (colors) primary;
+      inherit (colors) secondary;
+      inherit (colors) sunken;
+      inherit (colors) background;
+      inherit (colors) surface;
+      inherit (colors) foreground;
       foregroundMuted = colors.foreground-muted;
       foregroundDisabled = colors.foreground-disabled;
-      border = colors.border;
-      success = colors.success;
-      warning = colors.warning;
-      error = colors.error;
-      info = colors.info;
-      accent = colors.accent;
+      inherit (colors) border;
+      inherit (colors) success;
+      inherit (colors) warning;
+      inherit (colors) error;
+      inherit (colors) info;
+      inherit (colors) accent;
     };
 
     colors = {
@@ -157,39 +157,41 @@ in
     };
   };
 
-  config.programs.pi-coding-agent = {
-    enable = true;
-    inherit context;
+  config = {
+    programs.pi-coding-agent = {
+      enable = true;
+      inherit context;
 
-    settings = {
-      defaultProvider = "anthropic";
-      theme = theme.name;
-      hideThinkingBlock = true;
-      extensions = [ "-builtin:codemode" ];
-      defaultTools = [
-        "read"
-        "edit"
-        "write"
-        "ls"
-      ];
+      settings = {
+        defaultProvider = "anthropic";
+        theme = theme.name;
+        hideThinkingBlock = true;
+        extensions = [ "-builtin:codemode" ];
+        defaultTools = [
+          "read"
+          "edit"
+          "write"
+          "ls"
+        ];
+      };
     };
-  };
 
-  config.home.file = {
-    "${cfg.configDir}/extensions" = {
-      source = root + /pi/extensions;
-      recursive = true;
-    };
-    "${cfg.configDir}/themes/${theme.name}.json".text = builtins.toJSON theme;
-    "${cfg.configDir}/mcp.json".text = builtins.toJSON { inherit (config.pi) mcpServers; };
-  }
-  // builtins.listToAttrs (
-    map (skill: {
-      name = "${cfg.configDir}/skills/${baseNameOf skill}";
-      value = {
-        source = skill;
+    home.file = {
+      "${cfg.configDir}/extensions" = {
+        source = root + /pi/extensions;
         recursive = true;
       };
-    }) config.pi.skills
-  );
+      "${cfg.configDir}/themes/${theme.name}.json".text = builtins.toJSON theme;
+      "${cfg.configDir}/mcp.json".text = builtins.toJSON { inherit (config.pi) mcpServers; };
+    }
+    // builtins.listToAttrs (
+      map (skill: {
+        name = "${cfg.configDir}/skills/${baseNameOf skill}";
+        value = {
+          source = skill;
+          recursive = true;
+        };
+      }) config.pi.skills
+    );
+  };
 }

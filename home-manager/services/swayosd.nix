@@ -1,6 +1,6 @@
 { config, pkgs, ... }:
 let
-  colors = config.palette.colors;
+  inherit (config.palette) colors;
 in
 {
   services.swayosd = {

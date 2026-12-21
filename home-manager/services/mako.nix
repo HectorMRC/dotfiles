@@ -1,10 +1,10 @@
 { pkgs, config, ... }:
 let
-  info = config.palette.colors.info;
-  warning = config.palette.colors.warning;
-  background = config.palette.colors.background;
-  surface = config.palette.colors.surface;
-  foreground = config.palette.colors.foreground;
+  inherit (config.palette.colors) info;
+  inherit (config.palette.colors) warning;
+  inherit (config.palette.colors) background;
+  inherit (config.palette.colors) surface;
+  inherit (config.palette.colors) foreground;
 in
 {
   home.packages = with pkgs; [
