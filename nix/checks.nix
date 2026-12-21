@@ -27,6 +27,7 @@ let
 
   withExt = exts: lib.fileset.fileFilter (f: lib.any f.hasExt exts) root;
 
+  nixSrc = sourceWith [ (withExt [ "nix" ]) ];
   tomlSrc = sourceWith [ (withExt [ "toml" ]) ];
 in
 mkChecks {
@@ -37,19 +38,19 @@ mkChecks {
   };
 
   nixfmt = {
-    src = sourceWith [ (withExt [ "nix" ]) ];
+    src = nixSrc;
     nativeBuildInputs = [ pkgs.nixfmt ];
     buildPhase = "find . -name '*.nix' -exec nixfmt --check {} +";
   };
 
   deadnix = {
-    src = sourceWith [ (withExt [ "nix" ]) ];
+    src = nixSrc;
     nativeBuildInputs = [ pkgs.deadnix ];
     buildPhase = "deadnix --fail";
   };
 
   statix = {
-    src = sourceWith [ (withExt [ "nix" ]) ];
+    src = nixSrc;
     nativeBuildInputs = [ pkgs.statix ];
     buildPhase = "statix check";
   };
