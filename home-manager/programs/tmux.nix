@@ -8,8 +8,6 @@ let
     foreground
     foreground-muted
     sunken
-    warning
-    info
     ;
 
   # `##` escapes `#` inside a format conditional.
