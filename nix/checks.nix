@@ -26,9 +26,6 @@ let
     };
 
   withExt = exts: lib.fileset.fileFilter (f: lib.any f.hasExt exts) root;
-
-  nixSrc = sourceWith [ (withExt [ "nix" ]) ];
-  tomlSrc = sourceWith [ (withExt [ "toml" ]) ];
 in
 mkChecks {
   actionlint = {
@@ -38,19 +35,19 @@ mkChecks {
   };
 
   nixfmt = {
-    src = nixSrc;
+    src = sourceWith [ (withExt [ "nix" ]) ];
     nativeBuildInputs = [ pkgs.nixfmt ];
     buildPhase = "find . -name '*.nix' -exec nixfmt --check {} +";
   };
 
   deadnix = {
-    src = nixSrc;
+    src = sourceWith [ (withExt [ "nix" ]) ];
     nativeBuildInputs = [ pkgs.deadnix ];
     buildPhase = "deadnix --fail";
   };
 
   statix = {
-    src = nixSrc;
+    src = sourceWith [ (withExt [ "nix" ]) ];
     nativeBuildInputs = [ pkgs.statix ];
     buildPhase = "statix check";
   };
@@ -77,16 +74,13 @@ mkChecks {
     buildPhase = "stylua --check --config-path neovim/.stylua.toml neovim";
   };
 
-  tombi-format = {
-    src = tomlSrc;
+  tombi = {
+    src = sourceWith [ (withExt [ "toml" ]) ];
     nativeBuildInputs = [ pkgs.tombi ];
-    buildPhase = "tombi format --check --offline --verbose";
-  };
-
-  tombi-lint = {
-    src = tomlSrc;
-    nativeBuildInputs = [ pkgs.tombi ];
-    buildPhase = "tombi lint --offline --verbose";
+    buildPhase = ''
+      tombi format --check --offline --verbose
+      tombi lint --offline --verbose
+    '';
   };
 
   yamllint = {
