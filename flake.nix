@@ -96,7 +96,9 @@
         // builtins.mapAttrs mkNode hosts
       );
 
-      lintChecks = import ./nix/checks.nix {
+      templates = import (root + /templates);
+
+      lintChecks = import (root + /nix/checks.nix) {
         inherit pkgs root;
       };
 
@@ -107,7 +109,7 @@
         lintChecks // colmenaHive.toplevel;
     in
     {
-      inherit colmenaHive;
+      inherit colmenaHive templates;
 
       checks.${system} = checks;
 
