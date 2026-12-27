@@ -18,6 +18,7 @@ let
     };
 
   withExt = exts: lib.fileset.fileFilter (f: lib.any f.hasExt exts) root;
+  withName = names: lib.fileset.fileFilter (f: lib.any (name: f.name == name) names) root;
 in
 mkChecks {
   actionlint = {
@@ -29,10 +30,12 @@ mkChecks {
   cargo = {
     src = sourceWith [
       (withExt [ "rs" ])
-      (root + /Cargo.toml)
-      (root + /Cargo.lock)
-      (root + /rust-toolchain.toml)
-      (root + /rustfmt.toml)
+      (withName [
+        "Cargo.toml"
+        "Cargo.lock"
+        "rust-toolchain.toml"
+        "rustfmt.toml"
+      ])
     ];
     nativeBuildInputs = [
       pkgs.cargo
