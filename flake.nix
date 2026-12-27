@@ -40,7 +40,7 @@
       pkgs = import nixpkgs {
         inherit system;
 
-        overlays = [ ];
+        overlays = [ comin.overlays.default ];
       };
 
       root = ./.;
